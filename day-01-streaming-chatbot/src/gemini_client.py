@@ -1,8 +1,8 @@
-from http import client
 import os
 import time
 from dotenv import load_dotenv
 from google import genai
+from src.logger import log_metrics, calculate_cost
 
 
 # Load environment variables
@@ -74,10 +74,6 @@ def generate_response(prompt):
 
     end_time = time.perf_counter()
 
-    conversation_history.append({
-        "role": "model",
-        "parts": [{"text": full_response}]
-    })
 
     ttft = (
         first_token_time - start_time
@@ -85,6 +81,14 @@ def generate_response(prompt):
     )
 
     total_latency = end_time - start_time
+    log_metrics(
+    model=MODEL,
+    input_tokens=input_tokens,
+    output_tokens=output_tokens,
+    ttft=round(ttft, 4),
+    total_latency=round(total_latency, 4),
+    estimated_cost=calculate_cost(MODEL, input_tokens, output_tokens)
+    )
     conversation_history.append(user_message)
 
     conversation_history.append({

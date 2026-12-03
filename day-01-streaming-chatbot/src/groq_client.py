@@ -2,7 +2,7 @@ import os
 import time
 from dotenv import load_dotenv
 from groq import Groq
-from src.logger import log_metrics
+from src.logger import log_metrics, calculate_cost
 SYSTEM_PROMPT = (
         "You are a helpful AI assistant. "
         "Explain technical concepts clearly."
@@ -111,7 +111,7 @@ def generate_response(prompt):
         output_tokens=output_tokens,
         ttft=round(ttft, 4),
         total_latency=round(total_latency, 4),
-        estimated_cost=0.0
+        estimated_cost=calculate_cost(MODEL, input_tokens, output_tokens)
     )
     conversation_history.append({
     "role": "assistant",

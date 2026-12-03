@@ -1,9 +1,8 @@
 import os
-from pyexpat.errors import messages
 import time
-from xmlrpc import client
 from dotenv import load_dotenv
 from groq import Groq
+from src.logger import log_metrics
 SYSTEM_PROMPT = (
         "You are a helpful AI assistant. "
         "Explain technical concepts clearly."
@@ -106,6 +105,14 @@ def generate_response(prompt):
     input_tokens = usage.prompt_tokens if usage else 0
 
     output_tokens = usage.completion_tokens if usage else 0
+    log_metrics(
+        model=MODEL,
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        ttft=round(ttft, 4),
+        total_latency=round(total_latency, 4),
+        estimated_cost=0.0
+    )
     conversation_history.append({
     "role": "assistant",
     "content": full_response

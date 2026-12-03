@@ -1,0 +1,3 @@
+model,input_tokens,output_tokens,ttft,total_latency,estimated_cost
+test-model,100,200,0.75,1.5,0.001
+openai/gpt-oss-20b,92,512,0.8499,1.2613,0.0

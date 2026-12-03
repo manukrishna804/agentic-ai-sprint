@@ -1,5 +1,5 @@
 import os
-
+import time
 from dotenv import load_dotenv
 from groq import Groq
 
@@ -28,40 +28,88 @@ def generate_response(prompt):
 
     client = get_groq_client()
 
-    response = client.chat.completions.create(
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You are a helpful AI assistant. "
+                "Explain technical concepts clearly."
+            )
+        },
+        {
+            "role": "user",
+            "content": prompt
+        }
+    ]
+
+    start_time = time.perf_counter()
+
+    first_token_time = None
+
+    full_response = ""
+
+    stream = client.chat.completions.create(
 
         model=MODEL,
 
-        messages=[
-            {
-                "role": "system",
-                "content": "You are a helpful AI assistant. "
-                           "Explain technical concepts clearly."
-            },
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
+        messages=messages,
 
-        max_completion_tokens=512
+        temperature=0.3,
+
+        max_completion_tokens=512,
+
+        stream=True,
+
 
     )
 
-    answer = response.choices[0].message.content
+    print("\nAI Response:\n")
 
-    usage = response.usage
+    usage = None
+
+    for chunk in stream:
+
+        if chunk.usage:
+            usage = chunk.usage
+
+        if not chunk.choices:
+            continue
+
+        content = chunk.choices[0].delta.content
+
+        if content:
+
+            if first_token_time is None:
+                first_token_time = time.perf_counter()
+
+            print(content, end="", flush=True)
+
+            full_response += content
+
+    end_time = time.perf_counter()
+
+    ttft = (
+        first_token_time - start_time
+        if first_token_time else 0
+    )
+
+    total_latency = end_time - start_time
+
+    input_tokens = usage.prompt_tokens if usage else 0
+
+    output_tokens = usage.completion_tokens if usage else 0
 
     return {
-        "response": answer,
-        "input_tokens": usage.prompt_tokens if usage else 0,
-        "output_tokens": usage.completion_tokens if usage else 0
-    }
-
+        "response": full_response,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "ttft": round(ttft, 4),
+        "total_latency": round(total_latency, 4)
+}
 
 if __name__ == "__main__":
 
-    print("\n===== GROQ API TEST =====")
+    print("\n===== GROQ STREAMING CHATBOT =====")
 
     question = input("\nEnter your question: ")
 
@@ -69,12 +117,20 @@ if __name__ == "__main__":
 
         result = generate_response(question)
 
-        print("\nAI Response:\n")
-        print(result["response"])
+        print("\n\n----- PERFORMANCE METRICS -----")
 
-        print("\n----- TOKEN USAGE -----")
+        print("Model:", MODEL)
+
+        print("TTFT:", result["ttft"], "seconds")
+
+        print(
+            "Total Latency:",
+            result["total_latency"],
+            "seconds"
+        )
 
         print("Input Tokens:", result["input_tokens"])
+
         print("Output Tokens:", result["output_tokens"])
 
     except Exception as error:

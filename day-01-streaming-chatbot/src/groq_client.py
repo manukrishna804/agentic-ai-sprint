@@ -1,8 +1,20 @@
 import os
+from pyexpat.errors import messages
 import time
+from xmlrpc import client
 from dotenv import load_dotenv
 from groq import Groq
+SYSTEM_PROMPT = (
+        "You are a helpful AI assistant. "
+        "Explain technical concepts clearly."
+    )
 
+conversation_history = [
+    {
+        "role": "system",
+        "content": SYSTEM_PROMPT
+    }
+    ]
 
 # Load environment variables
 load_dotenv()
@@ -28,19 +40,15 @@ def generate_response(prompt):
 
     client = get_groq_client()
 
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are a helpful AI assistant. "
-                "Explain technical concepts clearly."
-            )
-        },
-        {
-            "role": "user",
-            "content": prompt
-        }
-    ]
+    conversation_history.append({
+        "role": "user",
+        "content": prompt
+    })
+
+    messages = conversation_history
+    print("\nDEBUG - Conversation History:")
+    for message in messages:
+        print(message["role"], ":", message["content"][:100])
 
     start_time = time.perf_counter()
 
@@ -98,6 +106,10 @@ def generate_response(prompt):
     input_tokens = usage.prompt_tokens if usage else 0
 
     output_tokens = usage.completion_tokens if usage else 0
+    conversation_history.append({
+    "role": "assistant",
+    "content": full_response
+    })
 
     return {
         "response": full_response,
@@ -108,31 +120,22 @@ def generate_response(prompt):
 }
 
 if __name__ == "__main__":
+    print("\n===== GROQ CHATBOT WITH MEMORY =====")
+    print("Type 'exit' to end the conversation.")
 
-    print("\n===== GROQ STREAMING CHATBOT =====")
+    while True:
+        question = input("\nYou: ")
 
-    question = input("\nEnter your question: ")
+        if question.lower() == "exit":
+            print("Conversation ended.")
+            break
 
-    try:
+        try:
+            result = generate_response(question)
 
-        result = generate_response(question)
+            print("\n")
+            print("TTFT:", result["ttft"], "seconds")
+            print("Total Latency:", result["total_latency"], "seconds")
 
-        print("\n\n----- PERFORMANCE METRICS -----")
-
-        print("Model:", MODEL)
-
-        print("TTFT:", result["ttft"], "seconds")
-
-        print(
-            "Total Latency:",
-            result["total_latency"],
-            "seconds"
-        )
-
-        print("Input Tokens:", result["input_tokens"])
-
-        print("Output Tokens:", result["output_tokens"])
-
-    except Exception as error:
-
-        print("\nError:", error)
+        except Exception as error:
+            print("\nError:", error)

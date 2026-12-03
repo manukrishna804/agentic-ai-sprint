@@ -1,8 +1,6 @@
 import os
 import json
 import csv
-from unittest import result
-from unittest import result
 from groq import Groq
 from dotenv import load_dotenv
 
@@ -110,11 +108,36 @@ def save_result(result):
 
         writer.writerow(result)
 
+def save_response(question_id, category, technique, question, answer):
+
+    os.makedirs("outputs", exist_ok=True)
+
+    with open("outputs/responses.txt", "a", encoding="utf-8") as file:
+
+        file.write("=" * 70 + "\n")
+        file.write(f"QUESTION ID: {question_id}\n")
+        file.write(f"CATEGORY: {category}\n")
+        file.write(f"TECHNIQUE: {technique.upper()}\n")
+        file.write(f"QUESTION: {question}\n\n")
+
+        file.write("RESPONSE:\n")
+        file.write(answer + "\n\n")
+
+
+# ==========================================
+# RUN PROMPT PLAYGROUND
+# ==========================================
 # ==========================================
 # RUN PROMPT PLAYGROUND
 # ==========================================
 
 def run_playground():
+
+    os.makedirs("outputs", exist_ok=True)
+
+    # Clear previous responses before starting a new experiment
+    with open("outputs/responses.txt", "w", encoding="utf-8") as file:
+        file.write("DAY 2 - PROMPT PLAYGROUND RESPONSES\n\n")
 
     questions = load_questions()
 
@@ -141,12 +164,25 @@ def run_playground():
             messages = get_prompt(technique, question)
 
             answer, latency, token_usage = generate_response(messages)
+
+            # Save generated response
+            save_response(
+                question_id,
+                category,
+                technique,
+                question,
+                answer
+            )
+
+            # Calculate API cost
             cost = calculate_cost(
                 token_usage["input_tokens"],
                 token_usage["output_tokens"],
                 input_price,
                 output_price
             )
+
+            # Prepare result
             result = {
                 "question_id": question_id,
                 "category": category,
@@ -160,6 +196,7 @@ def run_playground():
                 "total_cost": cost["total_cost"]
             }
 
+            # Save metrics to CSV
             save_result(result)
 
             print("\nResponse:")
@@ -171,21 +208,18 @@ def run_playground():
             print(f"Output Tokens: {token_usage['output_tokens']}")
             print(f"Total Tokens: {token_usage['total_tokens']}")
             print(f"Input Cost: ${cost['input_cost']:.8f}")
-
             print(f"Output Cost: ${cost['output_cost']:.8f}")
-
             print(f"Total Cost: ${cost['total_cost']:.8f}")
 
             total_responses += 1
 
-            print("\n" + "=" * 70)
-            print("PROMPT PLAYGROUND COMPLETED")
-            print("=" * 70)
+    print("\n" + "=" * 70)
+    print("PROMPT PLAYGROUND COMPLETED")
+    print("=" * 70)
 
     print(f"Total Questions: {len(questions)}")
     print(f"Total Techniques: {len(TECHNIQUES)}")
     print(f"Total LLM Responses: {total_responses}")
-
 
 # ==========================================
 # MAIN

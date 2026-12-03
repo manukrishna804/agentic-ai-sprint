@@ -1,0 +1,27 @@
+[
+    {
+        "id": 1,
+        "category": "Basic Knowledge",
+        "question": "What is Artificial Intelligence? Explain its main purpose and give one real-world example."
+    },
+    {
+        "id": 2,
+        "category": "Programming",
+        "question": "Explain the difference between Python lists and tuples with suitable examples."
+    },
+    {
+        "id": 3,
+        "category": "Mathematics",
+        "question": "Calculate the compound interest on ₹1000 at an annual interest rate of 10% for 2 years. Show the calculation and final answer."
+    },
+    {
+        "id": 4,
+        "category": "Machine Learning",
+        "question": "What is overfitting in machine learning? Explain why it happens and provide a practical example."
+    },
+    {
+        "id": 5,
+        "category": "Logical Reasoning",
+        "question": "If all roses are flowers and some flowers fade quickly, can we conclude that all roses fade quickly? Explain your reasoning."
+    }
+]

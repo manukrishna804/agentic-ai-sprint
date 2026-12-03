@@ -240,3 +240,17 @@ tempCodeRunnerFile.py
 
 # Generated databases
 *.sqlite3
+# Environment variables
+.env
+.env.*
+
+# Allow example environment file
+!.env.example
+
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc

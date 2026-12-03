@@ -1,3 +1,4 @@
+from http import client
 import os
 import time
 from dotenv import load_dotenv
@@ -10,6 +11,7 @@ load_dotenv(override=True)
 
 # Model configuration
 MODEL = "gemini-3.1-flash-lite"
+conversation_history = []
 
 
 def get_gemini_client():
@@ -27,13 +29,20 @@ def get_gemini_client():
 def generate_response(prompt):
     client = get_gemini_client()
 
+    user_message = {
+    "role": "user",
+    "parts": [{"text": prompt}]
+    }
+
+    messages = conversation_history + [user_message]
+
     start_time = time.perf_counter()
     first_token_time = None
     full_response = ""
 
     stream = client.models.generate_content_stream(
         model=MODEL,
-        contents=prompt,
+        contents=messages,
         config={
             "system_instruction": (
                 "You are a helpful AI assistant. "
@@ -65,12 +74,23 @@ def generate_response(prompt):
 
     end_time = time.perf_counter()
 
+    conversation_history.append({
+        "role": "model",
+        "parts": [{"text": full_response}]
+    })
+
     ttft = (
         first_token_time - start_time
         if first_token_time else 0
     )
 
     total_latency = end_time - start_time
+    conversation_history.append(user_message)
+
+    conversation_history.append({
+    "role": "model",
+    "parts": [{"text": full_response}]
+})
 
     return {
         "response": full_response,
@@ -78,21 +98,24 @@ def generate_response(prompt):
         "output_tokens": output_tokens,
         "ttft": round(ttft, 4),
         "total_latency": round(total_latency, 4)
-}
+    }
 if __name__ == "__main__":
-    print("\n===== GEMINI STREAMING CHATBOT =====")
+    print("\n===== GEMINI CHATBOT WITH MEMORY =====")
+    print("Type 'exit' to end the conversation.")
 
-    question = input("\nEnter your question: ")
+    while True:
+        question = input("\nYou: ")
 
-    try:
-        result = generate_response(question)
+        if question.lower() == "exit":
+            print("Conversation ended.")
+            break
 
-        print("\n\n----- PERFORMANCE METRICS -----")
-        print("Model:", MODEL)
-        print("TTFT:", result["ttft"], "seconds")
-        print("Total Latency:", result["total_latency"], "seconds")
-        print("Input Tokens:", result["input_tokens"])
-        print("Output Tokens:", result["output_tokens"])
+        try:
+            result = generate_response(question)
 
-    except Exception as error:
-        print("\nError:", error)
+            print("\n")
+            print("TTFT:", result["ttft"], "seconds")
+            print("Total Latency:", result["total_latency"], "seconds")
+
+        except Exception as error:
+            print("\nError:", error)

@@ -1,0 +1,13 @@
+question_id,category,technique,quality_score,evaluation_notes
+1,Basic Knowledge,zero_shot,5,"Accurate, well-structured explanation of AI's purpose with a relevant real-world example."
+1,Basic Knowledge,few_shot,4,"Correct and concise, but the main purpose is less explicitly explained."
+1,Basic Knowledge,role,5,"Clear, detailed explanation with practical examples and a relevant voice-assistant example."
+1,Basic Knowledge,reasoning,5,"Accurate and complete explanation of AI's purpose with a well-developed example."
+2,Programming,zero_shot,4,"Detailed comparison with useful code examples, but some claims about thread safety and performance are oversimplified."
+2,Programming,few_shot,4,"Correctly explains the key difference and gives a simple example, but omits several useful comparison points."
+2,Programming,role,4,"Well-organized and practical, but overlooks the tuple methods count() and index()."
+2,Programming,reasoning,4,"Comprehensive and mostly accurate, though the performance example is not a reliable direct comparison of list and tuple speed."
+3,Logical Reasoning,zero_shot,5,"Correctly rejects the conclusion and gives a clear formal explanation and counterexample."
+3,Logical Reasoning,few_shot,4,"Correct conclusion with a concise explanation, but less detailed than the other responses."
+3,Logical Reasoning,role,5,"Correct and clear explanation using a visual analogy and a practical example."
+3,Logical Reasoning,reasoning,5,"Correct logical analysis with formal statements and a clear counterexample."

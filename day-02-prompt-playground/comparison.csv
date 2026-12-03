@@ -1,0 +1,5 @@
+technique,average_quality,total_tokens,average_latency,total_cost
+zero_shot,4.67,2740,1.2774,0.00093605
+few_shot,4.0,2151,0.9694,0.00067556
+role,4.67,2544,1.1069,0.00083129
+reasoning,4.67,2377,2.8991,0.00077915

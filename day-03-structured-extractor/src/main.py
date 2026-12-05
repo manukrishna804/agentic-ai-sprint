@@ -48,6 +48,7 @@ def main():
         print("Prompt Tokens:", metadata["prompt_tokens"])
         print("Completion Tokens:", metadata["completion_tokens"])
         print("Total Tokens:", metadata["total_tokens"])
+        print("Execution Time:", metadata["latency_seconds"], "seconds")
 
     except Exception as error:
 

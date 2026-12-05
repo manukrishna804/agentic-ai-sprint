@@ -17,3 +17,21 @@ I am interested in AI Engineer positions.","{
     ],
     ""job_role"": ""AI Engineer""
 }",1,0,596,171,767,1.088,success,
+2026-12-05T20:24:17+05:30,"My name is Ananya Nair.
+I am 21 years old.
+I am a B.Tech Computer Science student.
+I study at College of Engineering Trivandrum.
+My skills include Python, Docker, PyTorch and Data Engineering.
+I am interested in MLOps Engineer roles.","{
+    ""name"": ""Ananya Nair"",
+    ""age"": 21,
+    ""degree"": ""B.Tech Computer Science"",
+    ""college"": ""College of Engineering Trivandrum"",
+    ""skills"": [
+        ""Python"",
+        ""Docker"",
+        ""PyTorch"",
+        ""Data Engineering""
+    ],
+    ""job_role"": ""MLOps Engineer""
+}",1,0,601,189,790,1.028,success,

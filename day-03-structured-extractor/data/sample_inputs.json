@@ -24,15 +24,15 @@
         }
     },
     {
-        "id": 3,
-        "input_text": "Sneha Nair, aged 21, graduated with B.Tech in Information Technology from Government Engineering College Palakkad. She has experience with Python, React, FastAPI and PostgreSQL. She wants to work as a Software Engineer.",
-        "expected": {
-            "name": "Sneha Nair",
-            "age": 21,
-            "degree": "B.Tech in Information Technology",
-            "college": "Government Engineering College Palakkad",
-            "skills": ["Python", "React", "FastAPI", "PostgreSQL"],
-            "job_role": "Software Engineer"
-        }
+    "id": 3,
+    "input_text": "I have experience with Python and SQL. I am looking for a software development opportunity.",
+    "expected": {
+        "name": "Unknown",
+        "age": null,
+        "degree": null,
+        "college": null,
+        "skills": ["Python", "SQL"],
+        "job_role": "Software Developer"
     }
+}
 ]

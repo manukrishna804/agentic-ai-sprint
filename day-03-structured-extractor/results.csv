@@ -1,0 +1,2 @@
+sample_id,accuracy,retries,prompt_tokens,completion_tokens,total_tokens,cost_usd,status
+3,100.0,0,558,182,740,0.00016038,success

@@ -22,7 +22,7 @@ def test_missing_information():
     assert candidate.college is None
     assert "Python" in candidate.skills
     assert "SQL" in candidate.skills
-    assert candidate.job_role == "Data Analyst positions"
+    assert candidate.job_role == "Data Analyst"
 
 
 if __name__ == "__main__":

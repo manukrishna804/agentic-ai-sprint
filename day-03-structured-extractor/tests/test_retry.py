@@ -13,10 +13,15 @@ def create_mock_response(data):
                     content=json.dumps(data)
                 )
             )
-        ]
+        ],
+        usage=SimpleNamespace(
+            prompt_tokens=100,
+            completion_tokens=50
+        )
     )
 
 
+# First response: Invalid data
 invalid_response = {
     "name": "Arun",
     "age": 150,
@@ -26,6 +31,8 @@ invalid_response = {
     "job_role": "Developer"
 }
 
+
+# Second response: Valid data
 valid_response = {
     "name": "Arun",
     "age": 22,
@@ -36,6 +43,7 @@ valid_response = {
 }
 
 
+# Mock Groq API responses
 with patch(
     "src.extractor.client.chat.completions.create",
     side_effect=[
@@ -44,9 +52,28 @@ with patch(
     ]
 ):
 
-    candidate = extract_candidate(
-        "My name is Arun. I am 22 years old. I completed B.Tech."
+    candidate, metadata = extract_candidate(
+        "My name is Arun. I am 22 years old. I completed B.Tech.",
+        return_metadata=True
     )
 
     print("\nFINAL EXTRACTED DATA:")
     print(candidate.model_dump_json(indent=4))
+
+    print("\nRETRY METADATA:")
+    print("Attempts:", metadata["attempts"])
+    print("Retries:", metadata["retries"])
+    print("Prompt Tokens:", metadata["prompt_tokens"])
+    print("Completion Tokens:", metadata["completion_tokens"])
+    print("Total Tokens:", metadata["total_tokens"])
+
+
+# Verify expected results
+assert candidate.age == 22
+assert metadata["attempts"] == 2
+assert metadata["retries"] == 1
+assert metadata["prompt_tokens"] == 200
+assert metadata["completion_tokens"] == 100
+assert metadata["total_tokens"] == 300
+
+print("\nALL RETRY TESTS PASSED!")

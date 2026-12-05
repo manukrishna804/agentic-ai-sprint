@@ -1,5 +1,5 @@
-technique,average_quality,total_tokens,average_latency,total_cost
+"	Prompting Technique",Avg. Quality,"	Total Tokens","	Avg. Latency (s)","	Total Cost ($)"
 zero_shot,4.67,2977,1.3826,0.00102137
-few_shot,4.0,2316,1.0617,0.00073496
+few_shot,4,2316,1.0617,0.00073496
 role,4.67,2575,1.2158,0.00084245
 reasoning,4.67,2557,4.5824,0.00084395

@@ -1,0 +1,19 @@
+timestamp,input_prompt,output_json,attempts,retries,prompt_tokens,completion_tokens,total_tokens,latency_seconds,status,error
+2026-12-05T12:41:07+05:30,"My name is Manu Krishna.
+I am 22 years old.
+I am a B.Tech Information Technology student.
+I study at Government Engineering College Palakkad.
+My skills include Python, SQL, FastAPI and Machine Learning.
+I am interested in AI Engineer positions.","{
+    ""name"": ""Manu Krishna"",
+    ""age"": 22,
+    ""degree"": ""B.Tech Information Technology"",
+    ""college"": ""Government Engineering College Palakkad"",
+    ""skills"": [
+        ""Python"",
+        ""SQL"",
+        ""FastAPI"",
+        ""Machine Learning""
+    ],
+    ""job_role"": ""AI Engineer""
+}",1,0,596,171,767,1.088,success,

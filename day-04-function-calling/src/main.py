@@ -42,8 +42,14 @@ def run_assistant(user_query):
     messages = [
         {
             "role": "system",
-            "content": "You are a helpful calculator assistant. "
-                       "Use calculator tools for mathematical calculations."
+            "content": (
+                "You are an intelligent calculator assistant. "
+                "Use calculator tools for every mathematical operation. "
+                "For complex tasks, perform calculations step by step. "
+                "Use the results of previous tool calls in subsequent calculations. "
+                "Never invent mathematical results. "
+                "After completing all calculations, provide a detailed final report."
+            )
         },
         {
             "role": "user",
@@ -51,22 +57,31 @@ def run_assistant(user_query):
         }
     ]
 
-    # FIRST LLM REQUEST
-    response = client.chat.completions.create(
-        model=MODEL,
-        messages=messages,
-        tools=tools,
-        tool_choice="auto"
-    )
+    max_iterations = 15
 
-    response_message = response.choices[0].message
+    for iteration in range(max_iterations):
 
-    # Check whether LLM selected a tool
-    if response_message.tool_calls:
+        print(f"\n--- Agent Iteration {iteration + 1} ---")
 
-        # Preserve assistant tool-call message
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=messages,
+            tools=tools,
+            tool_choice="auto"
+        )
+
+        response_message = response.choices[0].message
+
         messages.append(response_message)
 
+        # Check whether the model requested tool execution
+        if not response_message.tool_calls:
+
+            print("\nAgent completed all calculations.")
+
+            return response_message.content
+
+        # Execute all requested tool calls
         for tool_call in response_message.tool_calls:
 
             function_name = tool_call.function.name
@@ -78,38 +93,45 @@ def run_assistant(user_query):
             print("\nTool Selected:", function_name)
             print("Arguments:", arguments)
 
-            # Execute Python function
+            if function_name not in available_functions:
+                raise ValueError(
+                    f"Unknown function: {function_name}"
+                )
+
             function_to_call = available_functions[function_name]
 
             result = function_to_call(**arguments)
 
             print("Tool Result:", result)
 
-            # Send result back to conversation
+            # Send execution result back to the LLM
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
                 "content": json.dumps(result)
             })
 
-        # SECOND LLM REQUEST
-        final_response = client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
-            tools=tools,
-            tool_choice="none"
-        )
-
-        return final_response.choices[0].message.content
-
-    else:
-        return response_message.content
-
+    return "Maximum tool-calling iterations reached."
 
 # Main program
 if __name__ == "__main__":
 
-    query = input("\nAsk your calculator assistant: ")
+    print("\n========== CALCULATOR ASSISTANT ==========")
+    print("Enter your complete prompt.")
+    print("Type END on a new line when finished.")
+    print("==========================================\n")
+
+    lines = []
+
+    while True:
+        line = input()
+
+        if line.strip().upper() == "END":
+            break
+
+        lines.append(line)
+
+    query = "\n".join(lines)
 
     answer = run_assistant(query)
 

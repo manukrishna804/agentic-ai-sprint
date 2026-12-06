@@ -1,0 +1,3 @@
+timestamp,experiment,model,status,latency,input_tokens,output_tokens,total_tokens,api_calls,tool_executions,finish_reason
+2026-12-06T15:35:45,Without Function Calling,openai/gpt-oss-20b,Success,2.305,155,1539,1694,1,0,stop
+2026-12-06T15:36:07,With Multi-step Function Calling,openai/gpt-oss-20b,Success,5.1327,7618,965,8583,10,9,stop

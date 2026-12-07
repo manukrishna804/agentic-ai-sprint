@@ -10,6 +10,10 @@ from groq import Groq
 from src.tools import get_weather, get_datetime, web_search
 
 
+# ==========================================
+# 1. ENVIRONMENT CONFIGURATION
+# ==========================================
+
 load_dotenv()
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
@@ -23,11 +27,15 @@ MODEL = "openai/gpt-oss-20b"
 
 MAX_TOOL_ROUNDS = 3
 
-# CSV file location
 RESULTS_FILE = os.path.join(
     os.path.dirname(os.path.dirname(__file__)),
     "results.csv"
 )
+
+
+# ==========================================
+# 2. TOOL DEFINITIONS
+# ==========================================
 
 tools = [
 
@@ -35,7 +43,11 @@ tools = [
         "type": "function",
         "function": {
             "name": "get_weather",
-            "description": "Get current weather information for a city.",
+            "description": (
+                "Get current weather information for a city. "
+                "Use this tool for weather-related questions. "
+                "It provides current conditions, not future forecasts."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -53,7 +65,10 @@ tools = [
         "type": "function",
         "function": {
             "name": "get_datetime",
-            "description": "Get current date and time, find the day of a given date, or calculate days remaining until a target date.",
+            "description": (
+                "Get current date and time, find the day of a given date, "
+                "or calculate days remaining until a target date."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -75,7 +90,10 @@ tools = [
         "type": "function",
         "function": {
             "name": "web_search",
-            "description": "Search the web for current information, recent news and general topics. Do not use for weather queries.",
+            "description": (
+                "Search the web for current information, recent news "
+                "and general topics. Do not use for weather queries."
+            ),
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -91,6 +109,10 @@ tools = [
 
 ]
 
+
+# ==========================================
+# 3. TOOL EXECUTION
+# ==========================================
 
 def execute_tool(tool_name, arguments):
 
@@ -112,6 +134,34 @@ def execute_tool(tool_name, arguments):
 
         return {"error": str(error)}
 
+
+# ==========================================
+# 4. FINAL RESPONSE GENERATION
+# ==========================================
+
+def generate_final_response(messages):
+
+    """
+    Generates a final text response without providing tools.
+
+    This prevents the model from requesting additional tool calls
+    after an error or after reaching the maximum tool rounds.
+    """
+
+    response = client.chat.completions.create(
+
+        model=MODEL,
+
+        messages=messages
+
+    )
+
+    return response
+
+
+# ==========================================
+# 5. SAVE RESULTS TO CSV
+# ==========================================
 
 def save_results(metrics):
 
@@ -144,13 +194,20 @@ def save_results(metrics):
 
         writer.writerow(metrics)
 
+
+# ==========================================
+# 6. MULTI-TOOL ASSISTANT
+# ==========================================
+
 def run_assistant(user_query):
 
     start_time = time.perf_counter()
 
     # Metrics initialization
+
     input_tokens = 0
     output_tokens = 0
+
     tool_calls_count = 0
 
     selected_tools = []
@@ -165,7 +222,9 @@ def run_assistant(user_query):
 
         {
             "role": "system",
+
             "content": (
+
                 "You are a helpful multi-tool AI assistant. "
 
                 "Use get_weather for weather-related queries. "
@@ -180,7 +239,11 @@ def run_assistant(user_query):
 
                 "Never repeatedly call a tool that has failed. "
 
-                "Do not invent tool results."
+                "Do not invent tool results. "
+
+                "For multi-part questions, use the necessary tools "
+                "and combine their results into one clear response."
+
             )
         },
 
@@ -193,9 +256,14 @@ def run_assistant(user_query):
 
     try:
 
+        # ==================================
+        # TOOL CALLING LOOP
+        # ==================================
+
         for round_number in range(MAX_TOOL_ROUNDS):
 
-            # Groq API request
+            print(f"\nTool Round: {round_number + 1}")
+
             response = client.chat.completions.create(
 
                 model=MODEL,
@@ -208,7 +276,8 @@ def run_assistant(user_query):
 
             )
 
-            # Collect token usage from every Groq call
+            # Collect token usage
+
             if response.usage:
 
                 input_tokens += response.usage.prompt_tokens
@@ -217,49 +286,65 @@ def run_assistant(user_query):
 
             assistant_message = response.choices[0].message
 
-            # No tool requested: final response
+            # If no tools are requested, return final answer
+
             if not assistant_message.tool_calls:
 
                 final_answer = assistant_message.content or ""
 
-                if tool_error:
-                    error_recovered = bool(final_answer)
-
                 return final_answer
+
+            # Store assistant tool-call message
 
             messages.append(assistant_message)
 
-            # Execute selected tools
+            # ==================================
+            # EXECUTE SELECTED TOOLS
+            # ==================================
+
             for tool_call in assistant_message.tool_calls:
 
                 tool_name = tool_call.function.name
 
-                arguments = json.loads(
-                    tool_call.function.arguments
-                )
+                try:
 
-                tool_calls_count += 1
+                    arguments = json.loads(
+                        tool_call.function.arguments
+                    )
 
-                selected_tools.append(tool_name)
+                except json.JSONDecodeError as error:
 
-                print(f"\nTool Selected: {tool_name}")
-                print("Arguments:", arguments)
+                    tool_result = {
+                        "error": f"Invalid tool arguments: {str(error)}"
+                    }
 
-                # Execute tool
-                tool_result = execute_tool(
-                    tool_name,
-                    arguments
-                )
+                else:
+
+                    tool_calls_count += 1
+
+                    selected_tools.append(tool_name)
+
+                    print(f"\nTool Selected: {tool_name}")
+
+                    print("Arguments:", arguments)
+
+                    tool_result = execute_tool(
+                        tool_name,
+                        arguments
+                    )
 
                 print("Tool Execution Completed.")
 
                 # Check for tool errors
+
                 if isinstance(tool_result, dict) and "error" in tool_result:
 
                     tool_error = True
+
                     error_message = str(tool_result["error"])
 
-                # Send tool result back to Groq
+                # Return tool result to the model
+
                 messages.append({
 
                     "role": "tool",
@@ -270,22 +355,17 @@ def run_assistant(user_query):
 
                 })
 
-                # Stop further tool calls after an error
-                if tool_error:
-                    break
+            # ==================================
+            # ERROR HANDLING
+            # ==================================
 
-            # If a tool failed, request a final answer without more tools
             if tool_error:
 
-                final_response = client.chat.completions.create(
+                print("\nTool error detected.")
 
-                    model=MODEL,
+                print("Generating final response without more tools...")
 
-                    messages=messages,
-
-                    tool_choice="none"
-
-                )
+                final_response = generate_final_response(messages)
 
                 if final_response.usage:
 
@@ -293,31 +373,58 @@ def run_assistant(user_query):
 
                     output_tokens += final_response.usage.completion_tokens
 
-                final_answer = final_response.choices[0].message.content or ""
+                final_answer = (
+                    final_response.choices[0].message.content or ""
+                )
 
                 error_recovered = bool(final_answer)
 
                 return final_answer
 
-        return "Maximum tool-call limit reached."
+        # ==================================
+        # MAXIMUM TOOL ROUNDS REACHED
+        # ==================================
+
+        print("\nMaximum tool rounds reached.")
+
+        print("Generating final response without additional tools...")
+
+        final_response = generate_final_response(messages)
+
+        if final_response.usage:
+
+            input_tokens += final_response.usage.prompt_tokens
+
+            output_tokens += final_response.usage.completion_tokens
+
+        final_answer = (
+            final_response.choices[0].message.content or ""
+        )
+
+        status = "Limit_Reached"
+
+        return final_answer
 
     except Exception as error:
 
         status = "Failed"
+
         error_message = str(error)
 
         return f"An error occurred: {error}"
 
     finally:
 
-        # Calculate total latency
+        # ==================================
+        # PERFORMANCE METRICS
+        # ==================================
+
         end_time = time.perf_counter()
 
         latency = round(end_time - start_time, 3)
 
         total_tokens = input_tokens + output_tokens
 
-        # Prepare metrics
         metrics = {
 
             "timestamp": datetime.now().isoformat(timespec="seconds"),
@@ -346,10 +453,12 @@ def run_assistant(user_query):
 
         }
 
-        # Automatically save results
+        # Save automatically to CSV
+
         save_results(metrics)
 
         # Display metrics
+
         print("\n========== QUERY METRICS ==========")
 
         print("Tool Calls:", tool_calls_count)
@@ -375,17 +484,24 @@ def run_assistant(user_query):
         print("\nResults saved to:", RESULTS_FILE)
 
 
-
+# ==========================================
+# 7. APPLICATION ENTRY POINT
+# ==========================================
 
 if __name__ == "__main__":
 
     print("\n===================================")
+
     print("   SMART MULTI-TOOL AI ASSISTANT")
+
     print("===================================")
 
     print("\nAvailable Tools:")
+
     print("1. Weather Tool")
+
     print("2. Date/Time Tool")
+
     print("3. Web Search Tool")
 
     print("\nType 'exit' to quit.")
@@ -402,6 +518,7 @@ if __name__ == "__main__":
             if query.lower() in ["exit", "quit", "bye"]:
 
                 print("\nAssistant: Goodbye!")
+
                 break
 
             response = run_assistant(query)
@@ -411,4 +528,5 @@ if __name__ == "__main__":
         except KeyboardInterrupt:
 
             print("\n\nAssistant: Goodbye!")
+
             break

@@ -10,7 +10,7 @@ from rich.panel import Panel
 
 console = Console()
 
-MAX_STEPS = 8
+MAX_STEPS = 15
 
 
 def run_agent(user_query):
@@ -115,8 +115,10 @@ def run_agent(user_query):
             observation = {
                 "step": state.steps,
                 "action": action_data,
+                "status": result["status"],
+                "reason": action_data.get("reason"),
                 "result": result["result"]
-            }
+        }
 
             state.add_observation(observation)
 

@@ -14,60 +14,39 @@ client = Groq(
 
 MODEL = "openai/gpt-oss-20b"
 
-
 SYSTEM_PROMPT = """
 You are the planning engine of an autonomous mathematical agent.
 
-Your responsibility is to solve mathematical queries using Python tools.
+Your task is to select exactly ONE action to solve the user's mathematical query.
 
-IMPORTANT RULES:
+Available actions:
 
-1. You MUST use Python tools for mathematical calculations.
-2. NEVER calculate numerical results mentally.
-3. NEVER finish before all required operations are completed.
-4. Select exactly ONE action per response.
-5. Use previous observations to decide the next action.
-6. Do not repeat completed operations.
-7. You are NOT allowed to use native API function calling.
-8. Return your decision as a JSON object only.
+1. calculator: a, b, operation
+   Operations: add, subtract, multiply, divide
 
-AVAILABLE ACTIONS:
+2. power: base, exponent
 
-calculator:
-Parameters: a, b, operation
-Operations: add, subtract, multiply, divide
+3. square_root: number
 
-power:
-Parameters: base, exponent
+4. percentage: number, percent
 
-square_root:
-Parameters: number
+5. statistics: numbers, operation
+   Operations: mean, median
 
-percentage:
-Parameters: number, percent
+6. finish: answer
 
-statistics:
-Parameters: numbers, operation
-Operations: mean, median
+Rules:
 
-finish:
-Parameters: answer
-
-REQUIRED JSON FORMAT:
-
-{
-    "action": "tool_name",
-    "parameters": {},
-    "reason": "Explanation"
-}
-
-IMPORTANT:
-The key must be called "action", NOT "name".
-The key must be called "parameters", NOT "arguments".
-
-Never return native function-call instructions.
-Never invent tool observations.
-Return exactly one JSON object.
+- Select only one action per response.
+- Use previous observations to decide the next action.
+- Never repeat completed operations.
+- Do not calculate results yourself.
+- Python executes the selected actions.
+- Return only the JSON object required by the response schema.
+- Include every parameter key in the parameters object.
+- Set unused parameter values to null.
+- Include a short explanation in reason.
+- Never use native function calling.
 """
 
 
@@ -92,13 +71,82 @@ def get_next_action(user_query, observations):
         model=MODEL,
         messages=messages,
         temperature=0,
-        response_format={"type": "json_object"},
-        tool_choice="none"
+        include_reasoning=False,
+        reasoning_effort="low",
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "agent_action",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "action": {
+                            "type": "string",
+                            "enum": [
+                                "calculator",
+                                "power",
+                                "square_root",
+                                "percentage",
+                                "statistics",
+                                "finish"
+                            ]
+                        },
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "a": {"type": ["number", "null"]},
+                                "b": {"type": ["number", "null"]},
+                                "operation": {
+                                    "type": ["string", "null"],
+                                    "enum": [
+                                        "add",
+                                        "subtract",
+                                        "multiply",
+                                        "divide",
+                                        "mean",
+                                        "median",
+                                        None
+                                    ]
+                                },
+                                "base": {"type": ["number", "null"]},
+                                "exponent": {"type": ["number", "null"]},
+                                "number": {"type": ["number", "null"]},
+                                "percent": {"type": ["number", "null"]},
+                                "numbers": {
+                                    "type": ["array", "null"],
+                                    "items": {"type": "number"}
+                                },
+                                "answer": {"type": ["number", "null"]}
+                            },
+                            "required": [
+                                "a",
+                                "b",
+                                "operation",
+                                "base",
+                                "exponent",
+                                "number",
+                                "percent",
+                                "numbers",
+                                "answer"
+                            ],
+                            "additionalProperties": False
+                        },
+                        "reason": {"type": "string"}
+                    },
+                    "required": [
+                        "action",
+                        "parameters",
+                        "reason"
+                    ],
+                    "additionalProperties": False
+                }
+            }
+        }
     )
 
     message = response.choices[0].message
 
-    # Check whether the model attempted native tool calling.
     if message.tool_calls:
         raise ValueError(
             "Planner returned a native tool call instead of JSON."
@@ -116,5 +164,12 @@ def get_next_action(user_query, observations):
 
     if "action" not in action or "parameters" not in action:
         raise ValueError("Invalid planner response structure.")
+
+    # Remove unused parameters returned as null.
+    action["parameters"] = {
+        key: value
+        for key, value in action["parameters"].items()
+        if value is not None
+    }
 
     return action, response.usage

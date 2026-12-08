@@ -20,3 +20,73 @@ Calculate 2 raised to the power of 5.,Success,2,2,1,1373,232,1605,2.265,0.002026
 Multiply 18 by 7.,Success,2,2,1,1366,229,1595,10.067,0.0020088,126
 Subtract 50 from 250 and divide the result by 4.,Success,3,3,2,2153,567,2720,19.645,0.0039904,50.0
 Calculate 12.5% of 240.,Success,2,2,1,1367,234,1601,10.403,0.0020296,30.0
+"Calculate 15% of the average of 100, 200 and 300.",Success,3,3,2,2169,550,2719,2.18,0.0039352,30.0
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,8,8,8,7737,2886,10623,23.227,0.0177336,
+"(.venv) PS C:\Users\manukrishna\OneDrive\Desktop\Agentic-AI sprint\agentic-ai-sprint\day-06-autonomous-math-agent> python main.py
+
+========== AUTONOMOUS MATH AGENT ==========
+Enter your mathematical query.
+Type END on a new line when you finish.
+
+A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,4,3,3,2643,1663,4306,3.284,0.0087664,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,3,2,2,1548,746,2294,1.765,0.0042224,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,9,8,8,8464,3544,12008,25.24,0.0209472,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,4,3,3,2477,2057,4534,3.248,0.0102096,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,3,2,2,1561,636,2197,2.257,0.0037928,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,1,0,0,0,0,0,0.0,0.0,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Failed,1,0,0,0,0,0,0.0,0.0,
+"A company has 5 employees with monthly salaries of 25000, 30000, 35000, 40000 and 50000.
+
+1. Calculate the average monthly salary.
+2. Calculate the median salary.
+3. Calculate the total annual salary expenditure for all employees.
+4. Calculate 12% of the total annual salary expenditure.
+5. Add the 12% amount to the annual salary expenditure and return the final amount.",Success,4,4,3,3924,553,4477,2.658,0.0053512,2419200

@@ -1,10 +1,9 @@
 import os
 import json
-from pyexpat.errors import messages
 
 from groq import Groq
 from dotenv import load_dotenv
-import json
+
 from src.tool_schemas import TOOL_SCHEMAS
 
 load_dotenv()
@@ -19,19 +18,20 @@ MODEL = "openai/gpt-oss-20b"
 SYSTEM_PROMPT = """
 You are the planning engine of an autonomous mathematical agent.
 
-Your responsibility is to solve mathematical queries by selecting
-Python tools one at a time.
+Your responsibility is to solve mathematical queries using Python tools.
 
 IMPORTANT RULES:
 
 1. You MUST use Python tools for mathematical calculations.
-2. NEVER calculate the final numerical answer mentally.
-3. NEVER return finish before executing the required operations.
+2. NEVER calculate numerical results mentally.
+3. NEVER finish before all required operations are completed.
 4. Select exactly ONE action per response.
-5. Use previous tool observations to decide the next action.
-6. Do not repeat an operation that has already been completed.
+5. Use previous observations to decide the next action.
+6. Do not repeat completed operations.
+7. You are NOT allowed to use native API function calling.
+8. Return your decision as a JSON object only.
 
-AVAILABLE TOOLS:
+AVAILABLE ACTIONS:
 
 calculator:
 Parameters: a, b, operation
@@ -53,69 +53,39 @@ Operations: mean, median
 finish:
 Parameters: answer
 
-PLANNING EXAMPLE:
+REQUIRED JSON FORMAT:
 
-User query:
-Calculate 15% of the average of 100, 200 and 300.
-
-First response:
 {
-    "action": "statistics",
-    "parameters": {
-        "numbers": [100, 200, 300],
-        "operation": "mean"
-    },
-    "reason": "Calculate the average first."
+    "action": "tool_name",
+    "parameters": {},
+    "reason": "Explanation"
 }
 
-After receiving observation:
-Mean = 200
+IMPORTANT:
+The key must be called "action", NOT "name".
+The key must be called "parameters", NOT "arguments".
 
-Second response:
-{
-    "action": "percentage",
-    "parameters": {
-        "number": 200,
-        "percent": 15
-    },
-    "reason": "Calculate 15% of the average."
-}
-
-After receiving observation:
-Percentage = 30
-
-Final response:
-{
-    "action": "finish",
-    "parameters": {
-        "answer": 30
-    },
-    "reason": "All required calculations are complete."
-}
-
-OUTPUT REQUIREMENTS:
-
-Return ONLY valid JSON.
-
-Never generate native API function calls.
+Never return native function-call instructions.
 Never invent tool observations.
+Return exactly one JSON object.
 """
+
 
 def get_next_action(user_query, observations):
 
     messages = [
-    {
-        "role": "system",
-        "content": SYSTEM_PROMPT
-    },
-    {
-        "role": "user",
-        "content": json.dumps({
-            "user_query": user_query,
-            "available_tools": TOOL_SCHEMAS,
-            "observations": observations
-        })
-    }
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT
+        },
+        {
+            "role": "user",
+            "content": json.dumps({
+                "user_query": user_query,
+                "available_tools": TOOL_SCHEMAS,
+                "observations": observations
+            })
+        }
     ]
 
     response = client.chat.completions.create(
@@ -123,11 +93,28 @@ def get_next_action(user_query, observations):
         messages=messages,
         temperature=0,
         response_format={"type": "json_object"},
-        tool_choice="none",
+        tool_choice="none"
     )
 
-    content = response.choices[0].message.content
+    message = response.choices[0].message
+
+    # Check whether the model attempted native tool calling.
+    if message.tool_calls:
+        raise ValueError(
+            "Planner returned a native tool call instead of JSON."
+        )
+
+    content = message.content
+
+    if not content:
+        raise ValueError("Planner returned an empty response.")
 
     action = json.loads(content)
+
+    if not isinstance(action, dict):
+        raise ValueError("Planner response must be a JSON object.")
+
+    if "action" not in action or "parameters" not in action:
+        raise ValueError("Invalid planner response structure.")
 
     return action, response.usage

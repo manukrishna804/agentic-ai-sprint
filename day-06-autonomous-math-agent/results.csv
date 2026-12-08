@@ -1,0 +1,22 @@
+task,status,steps,llm_calls,tool_calls,input_tokens,output_tokens,total_tokens,latency,cost,final_answer
+"Calculate 15% of the average of 100, 200 and 300.",Success,3,3,2,2493,328,2821,2.177,0.0033064,30.0
+"Calculate 15% of the average of 100, 200 and 300.",Success,3,3,2,2493,300,2793,1.811,0.0031944,30.0
+Calculate 25% of 80.,Failed,1,0,0,0,0,0,0.0,0.0,
+Add 125 and 75.,Failed,1,0,0,0,0,0,0.0,0.0,
+Calculate the square root of 144.,Failed,1,0,0,0,0,0,0.0,0.0,
+Calculate 2 raised to the power of 5.,Failed,1,0,0,0,0,0,0.0,0.0,
+"Find the median of 3, 7, 9, 11 and 15.",Success,2,2,1,1624,193,1817,1.161,0.0020712,9
+"Find the average of 10, 20, 30 and 40.",Success,2,2,1,1615,204,1819,0.932,0.002108,25
+Multiply 18 by 7.,Failed,1,0,0,0,0,0,0.0,0.0,
+Subtract 50 from 250 and divide the result by 4.,Failed,1,0,0,0,0,0,0.0,0.0,
+Calculate 12.5% of 240.,Success,2,2,1,1600,184,1784,11.744,0.002016,30.0
+"Calculate 15% of the average of 100, 200 and 300.",Success,3,3,2,2169,523,2692,1.838,0.0038272,30.0
+Calculate 25% of 80.,Success,2,2,1,1359,242,1601,0.889,0.0020552,20.0
+Add 125 and 75.,Success,2,2,1,1362,222,1584,1.202,0.0019776,200
+Calculate the square root of 144.,Success,2,2,1,1354,179,1533,0.857,0.0017992,12.0
+Calculate 2 raised to the power of 5.,Success,2,2,1,1373,232,1605,2.265,0.0020264,32
+"Find the median of 3, 7, 9, 11 and 15.",Success,2,2,1,1394,199,1593,8.466,0.0019112,9
+"Find the average of 10, 20, 30 and 40.",Success,2,2,1,1382,195,1577,11.233,0.0018856,25
+Multiply 18 by 7.,Success,2,2,1,1366,229,1595,10.067,0.0020088,126
+Subtract 50 from 250 and divide the result by 4.,Success,3,3,2,2153,567,2720,19.645,0.0039904,50.0
+Calculate 12.5% of 240.,Success,2,2,1,1367,234,1601,10.403,0.0020296,30.0

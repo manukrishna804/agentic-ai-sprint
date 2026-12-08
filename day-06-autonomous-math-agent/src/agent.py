@@ -1,7 +1,10 @@
+import time
+
 from src.planner import get_next_action
 from src.executor import execute_action
 from src.state import AgentState
-
+from src.metrics import AgentMetrics
+from src.logger import save_result
 from rich.console import Console
 from rich.panel import Panel
 
@@ -13,8 +16,8 @@ MAX_STEPS = 8
 def run_agent(user_query):
 
     state = AgentState(user_query)
+    metrics = AgentMetrics()
 
-    # Store previously executed actions
     previous_actions = []
 
     console.print(
@@ -25,7 +28,7 @@ def run_agent(user_query):
         )
     )
 
-    # Main autonomous agent loop
+    # Main autonomous loop
     while not state.finished and state.steps < MAX_STEPS:
 
         state.increment_step()
@@ -37,15 +40,29 @@ def run_agent(user_query):
         try:
 
             # 1. Ask Groq planner for the next action
+            start_time = time.perf_counter()
+
             action_data, usage = get_next_action(
                 user_query=state.user_query,
                 observations=state.observations
             )
 
+            latency = time.perf_counter() - start_time
+
+            # 2. Record LLM metrics
+            metrics.record_llm_call(
+                usage=usage,
+                latency=latency
+            )
+
+            console.print(
+                f"[dim]LLM latency: {latency:.3f} seconds[/dim]"
+            )
+
             console.print("\n[cyan]Planner Decision:[/cyan]")
             console.print(action_data)
 
-            # 2. Detect repeated actions
+            # 3. Detect repeated actions
             current_action = action_data.get("action")
             current_parameters = action_data.get("parameters", {})
 
@@ -59,23 +76,27 @@ def run_agent(user_query):
                 if action_signature in previous_actions:
 
                     console.print(
-                        "[bold red]Repeated action detected! Stopping agent.[/bold red]"
+                        "[bold red]Repeated action detected![/bold red]"
                     )
 
                     break
 
                 previous_actions.append(action_signature)
 
-            # 3. Store action in execution history
+            # 4. Store execution history
             state.add_history(action_data)
 
-            # 4. Execute the selected action
+            # 5. Execute selected action
             result = execute_action(action_data)
 
             console.print("\n[green]Execution Result:[/green]")
             console.print(result)
 
-            # 5. Check whether the agent has finished
+            # 6. Record successful Python tool execution
+            if result["status"] == "success":
+                metrics.record_tool_call()
+
+            # 7. Check completion
             if result["status"] == "finished":
 
                 state.finish(result["result"])
@@ -90,7 +111,7 @@ def run_agent(user_query):
 
                 break
 
-            # 6. Store execution observation
+            # 8. Store observation
             observation = {
                 "step": state.steps,
                 "action": action_data,
@@ -107,7 +128,7 @@ def run_agent(user_query):
 
             break
 
-    # 7. Check stopping conditions
+    # 9. Stopping conditions
     if not state.finished:
 
         if state.steps >= MAX_STEPS:
@@ -122,23 +143,44 @@ def run_agent(user_query):
                 "[bold red]Agent stopped before completion.[/bold red]"
             )
 
-    # 8. Display execution summary
-    console.print("\n[bold cyan]Execution Summary[/bold cyan]")
+    # 10. Display execution summary
+    summary = metrics.get_summary()
+    result_data = {
+        "task": user_query,
+        "status": "Success" if state.finished else "Failed",
+        "steps": state.steps,
+        "llm_calls": summary["llm_calls"],
+        "tool_calls": summary["tool_calls"],
+        "input_tokens": summary["input_tokens"],
+        "output_tokens": summary["output_tokens"],
+        "total_tokens": summary["total_tokens"],
+        "latency": round(summary["total_latency"], 3),
+        "cost": round(summary["total_cost"], 8),
+        "final_answer": state.final_answer
+    }
 
+    save_result(result_data)
+
+    console.print("\n[bold cyan]EXECUTION SUMMARY[/bold cyan]")
+
+    console.print(f"Execution Status: {'Completed' if state.finished else 'Stopped'}")
     console.print(f"Total Steps: {state.steps}")
+    console.print(f"LLM Calls: {summary['llm_calls']}")
+    console.print(f"Tool Calls: {summary['tool_calls']}")
+
+    console.print(f"Input Tokens: {summary['input_tokens']}")
+    console.print(f"Output Tokens: {summary['output_tokens']}")
+    console.print(f"Total Tokens: {summary['total_tokens']}")
 
     console.print(
-        f"Total Tool Observations: {len(state.observations)}"
+        f"Total LLM Latency: {summary['total_latency']:.3f} seconds"
     )
 
     console.print(
-        f"Execution Status: {'Completed' if state.finished else 'Stopped'}"
+        f"Estimated API Cost: ${summary['total_cost']:.8f}"
     )
 
     if state.finished:
-
-        console.print(
-            f"Final Answer: {state.final_answer}"
-        )
+        console.print(f"Final Answer: {state.final_answer}")
 
     return state

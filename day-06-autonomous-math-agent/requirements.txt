@@ -3,3 +3,4 @@ python-dotenv
 rich
 matplotlib
 pytest
+rich

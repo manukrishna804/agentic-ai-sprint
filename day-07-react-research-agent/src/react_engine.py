@@ -5,6 +5,11 @@ import time
 from llm import get_llm_response
 from tools import TOOLS, execute_tool
 
+from rich.console import Console
+from rich.panel import Panel
+
+console = Console()
+
 
 SYSTEM_PROMPT = """
 You are a ReAct research assistant.
@@ -35,7 +40,7 @@ IMPORTANT RULES:
 6. If sufficient information is available, provide the final answer.
 7. Keep the thought field as a brief action rationale.
 8. Return ONLY valid JSON. Do not use Markdown code blocks.
-9. Do NOT use native function calling or tool calling. 
+9. Do NOT use native function calling or tool calling.
 
 Return the selected tool name and arguments as JSON text only.
 
@@ -98,7 +103,6 @@ def parse_llm_response(content):
 
 
 def run_react_agent(user_query, max_steps=8):
-
     """
     Runs the ReAct reasoning and tool execution loop.
     """
@@ -118,28 +122,43 @@ def run_react_agent(user_query, max_steps=8):
     total_latency = 0
     steps = []
 
+    # Display user query
+    console.print(
+        Panel(
+            user_query,
+            title="[bold cyan]User Query[/bold cyan]",
+            border_style="cyan",
+            padding=(1, 2)
+        )
+    )
+
     for step_number in range(1, max_steps + 1):
 
-        print(f"\n========== STEP {step_number} ==========")
-
-        # 1. Ask the LLM to decide the next action
         response = get_llm_response(messages)
 
         total_tokens += response["usage"]["total_tokens"]
         total_latency += response["latency_seconds"]
 
-        # 2. Parse the LLM decision
         decision = parse_llm_response(response["content"])
 
         thought = decision["thought"]
         action = decision["action"]
         arguments = decision["arguments"]
 
-        print("\nTHOUGHT:")
-        print(thought)
-
-        print("\nACTION:")
-        print(action)
+        # Display ReAct thought and action
+        console.print(
+            Panel(
+                f"[bold yellow]Thought:[/bold yellow]\n"
+                f"{thought}\n\n"
+                f"[bold cyan]Action:[/bold cyan]\n"
+                f"{action}\n\n"
+                f"[bold magenta]Arguments:[/bold magenta]\n"
+                f"{json.dumps(arguments, indent=4)}",
+                title=f"[bold]ReAct Step {step_number}[/bold]",
+                border_style="yellow",
+                padding=(1, 2)
+            )
+        )
 
         steps.append({
             "step": step_number,
@@ -148,7 +167,7 @@ def run_react_agent(user_query, max_steps=8):
             "arguments": arguments
         })
 
-        # 3. Check whether the agent has finished
+        # Check whether the agent has finished
         if action == "final_answer":
 
             final_answer = decision["final_answer"]
@@ -158,8 +177,15 @@ def run_react_agent(user_query, max_steps=8):
                     "LLM selected final_answer but provided no answer."
                 )
 
-            print("\nFINAL ANSWER:")
-            print(final_answer)
+            # Display final answer
+            console.print(
+                Panel(
+                    final_answer,
+                    title="[bold green]Final Answer[/bold green]",
+                    border_style="green",
+                    padding=(1, 2)
+                )
+            )
 
             return {
                 "query": user_query,
@@ -171,23 +197,39 @@ def run_react_agent(user_query, max_steps=8):
                 "success": True
             }
 
-        # 4. Validate selected tool
+        # Validate selected tool
         if action not in TOOLS:
+
             observation = {
                 "error": f"Unknown tool: {action}",
                 "available_tools": list(TOOLS.keys())
             }
 
+            console.print(
+                Panel(
+                    str(observation),
+                    title="[bold red]Tool Error[/bold red]",
+                    border_style="red",
+                    padding=(1, 2)
+                )
+            )
+
         else:
 
-            # 5. Execute the selected tool
-            print("\nOBSERVATION:")
-
+            # Execute selected tool
             observation = execute_tool(action, arguments)
 
-            print(observation)
+            # Display tool observation
+            console.print(
+                Panel(
+                    json.dumps(observation, indent=4, default=str),
+                    title=f"[bold green]Observation: {action}[/bold green]",
+                    border_style="green",
+                    padding=(1, 2)
+                )
+            )
 
-        # 6. Add LLM decision and tool observation to conversation
+        # Add LLM decision and tool observation to conversation
         messages.append({
             "role": "assistant",
             "content": response["content"]
@@ -203,9 +245,20 @@ def run_react_agent(user_query, max_steps=8):
         })
 
     # Maximum steps reached
+    final_message = "Maximum reasoning steps reached."
+
+    console.print(
+        Panel(
+            final_message,
+            title="[bold red]Execution Stopped[/bold red]",
+            border_style="red",
+            padding=(1, 2)
+        )
+    )
+
     return {
         "query": user_query,
-        "final_answer": "Maximum reasoning steps reached.",
+        "final_answer": final_message,
         "steps": steps,
         "total_steps": max_steps,
         "total_tokens": total_tokens,

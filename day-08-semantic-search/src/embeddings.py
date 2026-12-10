@@ -1,29 +1,35 @@
 from sentence_transformers import SentenceTransformer
 
-# Load the embedding model
-model = SentenceTransformer("all-MiniLM-L6-v2")
+MODEL_NAME = "all-MiniLM-L6-v2"
 
-# Sample sentences
-sentences = [
-    "Python is a programming language.",
-    "Machine learning enables computers to learn.",
-    "Deep learning uses neural networks.",
-    "Cybersecurity protects computer systems.",
-    "Natural language processing helps computers understand text."
-]
 
-# Generate embeddings
-embeddings = model.encode(sentences)
+def load_embedding_model(model_name=MODEL_NAME):
+    """Load and return the Sentence Transformer model."""
+    model = SentenceTransformer(model_name)
+    return model
 
-# Display results
-print("Number of sentences:", len(sentences))
 
-print("Embedding shape:", embeddings.shape)
+def generate_embeddings(texts, model):
+    """Convert a list of texts into numerical embeddings."""
+    embeddings = model.encode(
+        texts,
+        convert_to_numpy=True
+    )
 
-print("\nFirst sentence:")
-print(sentences[0])
+    return embeddings.astype("float32")
 
-print("\nFirst sentence embedding:")
-print(embeddings[0])
 
-print("\nEmbedding dimensions:", len(embeddings[0]))
+if __name__ == "__main__":
+
+    model = load_embedding_model()
+
+    sentences = [
+        "Python is a programming language.",
+        "Machine learning enables computers to learn."
+    ]
+
+    embeddings = generate_embeddings(sentences, model)
+
+    print("Embeddings generated successfully!")
+    print("Number of sentences:", len(sentences))
+    print("Embedding shape:", embeddings.shape)

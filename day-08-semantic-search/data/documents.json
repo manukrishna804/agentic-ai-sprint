@@ -1,0 +1,62 @@
+[
+    {
+        "id": 1,
+        "text": "Python is a popular programming language used for web development, automation, and artificial intelligence."
+    },
+    {
+        "id": 2,
+        "text": "Machine learning enables computers to learn patterns from data and make predictions."
+    },
+    {
+        "id": 3,
+        "text": "Deep learning uses artificial neural networks to solve complex problems."
+    },
+    {
+        "id": 4,
+        "text": "Cybersecurity protects computer systems, networks, and sensitive information from digital attacks."
+    },
+    {
+        "id": 5,
+        "text": "Natural language processing enables computers to understand and interpret human language."
+    },
+    {
+        "id": 6,
+        "text": "Data science involves collecting, cleaning, analysing, and interpreting large datasets."
+    },
+    {
+        "id": 7,
+        "text": "Web development involves creating websites using HTML, CSS, JavaScript, and backend technologies."
+    },
+    {
+        "id": 8,
+        "text": "Cloud computing provides servers, storage, databases, and computing resources over the internet."
+    },
+    {
+        "id": 9,
+        "text": "Computer networks allow multiple devices to communicate and exchange information."
+    },
+    {
+        "id": 10,
+        "text": "Database management systems store, organize, retrieve, and manage structured information."
+    },
+    {
+        "id": 11,
+        "text": "Artificial intelligence enables machines to perform tasks that normally require human intelligence."
+    },
+    {
+        "id": 12,
+        "text": "DevOps combines software development and IT operations to improve software delivery."
+    },
+    {
+        "id": 13,
+        "text": "Blockchain is a distributed ledger technology that stores transactions securely."
+    },
+    {
+        "id": 14,
+        "text": "Computer vision enables machines to analyse and understand images and videos."
+    },
+    {
+        "id": 15,
+        "text": "Internet of Things connects physical devices through the internet to exchange data."
+    }
+]

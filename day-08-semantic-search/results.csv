@@ -1,0 +1,3 @@
+Model,Embedding_Dimensions,Index_Size_KB,Indexing_Time_Seconds,Search_Latency_ms,Recall_at_5
+all-MiniLM-L6-v2,384,22.5,0.3163,0.3377,0.9375
+all-mpnet-base-v2,768,45.0,0.5208,0.1279,1.0

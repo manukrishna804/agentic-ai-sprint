@@ -1,73 +1,57 @@
-import faiss
-import numpy as np
-from sentence_transformers import SentenceTransformer
+from data_loader import load_documents
+from embeddings import load_embedding_model, generate_embeddings
+from vector_store import VectorStore
 
-# 1. Load embedding model
-model = SentenceTransformer("all-MiniLM-L6-v2")
 
-# 2. Prepare document collection
-documents = [
-    "Python is a popular programming language.",
-    "Machine learning enables computers to learn from data.",
-    "Deep learning uses artificial neural networks.",
-    "Cybersecurity protects computer systems from digital attacks.",
-    "Natural language processing helps computers understand human language.",
-    "Data science involves analysing and interpreting complex data.",
-    "Web development involves building websites and web applications.",
-    "Cloud computing provides computing services over the internet.",
-    "Computer networks connect multiple devices for communication.",
-    "Database management involves storing and retrieving information."
-]
+# 1. Load documents
+documents = load_documents()
+
+texts = [doc["text"] for doc in documents]
+
+print("Total documents loaded:", len(texts))
+
+
+# 2. Load embedding model
+model = load_embedding_model()
+
 
 # 3. Generate document embeddings
-document_embeddings = model.encode(
-    documents,
-    convert_to_numpy=True
-)
+embeddings = generate_embeddings(texts, model)
 
-# Convert to float32
-document_embeddings = document_embeddings.astype("float32")
+print("Embedding shape:", embeddings.shape)
 
-# 4. Normalize embeddings
-faiss.normalize_L2(document_embeddings)
 
-# 5. Create FAISS index
-dimension = document_embeddings.shape[1]
+# 4. Create FAISS vector store
+dimension = embeddings.shape[1]
 
-index = faiss.IndexFlatIP(dimension)
+vector_store = VectorStore(dimension)
 
-# 6. Add document embeddings
-index.add(document_embeddings)
+vector_store.add_embeddings(embeddings)
 
-print("FAISS index created!")
-print("Total documents:", index.ntotal)
+print("Total vectors stored:", vector_store.total_vectors())
 
-# 7. Get user query
+
+# 5. Search using a query
 query = "How can computers understand human language?"
 
-# 8. Generate query embedding
-query_embedding = model.encode(
-    [query],
-    convert_to_numpy=True
-).astype("float32")
+query_embedding = generate_embeddings([query], model)
 
-# 9. Normalize query embedding
-faiss.normalize_L2(query_embedding)
+scores, indices = vector_store.search(
+    query_embedding,
+    top_k=5
+)
 
-# 10. Search top 3 results
-top_k = 3
 
-scores, indices = index.search(query_embedding, top_k)
-
-# 11. Display results
+# 6. Display search results
 print("\nUser Query:", query)
-
-print("\nTop 3 Search Results:\n")
+print("\nTop 5 Search Results:\n")
 
 for rank, (score, idx) in enumerate(
     zip(scores[0], indices[0]), start=1
 ):
-    print(f"Rank {rank}")
-    print("Document:", documents[idx])
+
+    print(f"Rank: {rank}")
+    print("Document ID:", documents[idx]["id"])
+    print("Document:", documents[idx]["text"])
     print("Similarity Score:", round(float(score), 4))
-    print("-" * 50)
+    print("-" * 60)

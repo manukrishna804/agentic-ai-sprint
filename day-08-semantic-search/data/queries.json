@@ -1,0 +1,42 @@
+[
+    {
+        "query_id": 1,
+        "query": "How can computers understand human language?",
+        "relevant_doc_ids": [5]
+    },
+    {
+        "query_id": 2,
+        "query": "How can I protect computers from hackers?",
+        "relevant_doc_ids": [4]
+    },
+    {
+        "query_id": 3,
+        "query": "How do I build websites?",
+        "relevant_doc_ids": [7]
+    },
+    {
+        "query_id": 4,
+        "query": "How can machines identify objects in images?",
+        "relevant_doc_ids": [14]
+    },
+    {
+        "query_id": 5,
+        "query": "How can computers learn from data?",
+        "relevant_doc_ids": [2, 11]
+    },
+    {
+        "query_id": 6,
+        "query": "How can devices communicate with each other?",
+        "relevant_doc_ids": [9]
+    },
+    {
+        "query_id": 7,
+        "query": "How can applications run using internet-based servers?",
+        "relevant_doc_ids": [8]
+    },
+    {
+        "query_id": 8,
+        "query": "How can software development and operations work together?",
+        "relevant_doc_ids": [12]
+    }
+]

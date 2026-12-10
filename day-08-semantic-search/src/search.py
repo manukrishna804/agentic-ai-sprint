@@ -32,14 +32,37 @@ print("Total vectors stored:", vector_store.total_vectors())
 
 
 # 5. Search using a query
-query = "How can computers understand human language?"
+# Interactive search
+while True:
 
-query_embedding = generate_embeddings([query], model)
+    query = input("\nEnter your search query (or 'exit' to quit): ")
 
-scores, indices = vector_store.search(
-    query_embedding,
-    top_k=5
-)
+    if query.lower() == "exit":
+        print("Exiting semantic search...")
+        break
+
+    # Generate query embedding
+    query_embedding = generate_embeddings(
+        [query], model
+    )
+
+    # Search FAISS index
+    scores, indices = vector_store.search(
+        query_embedding,
+        top_k=5
+    )
+
+    print("\nTop 5 Search Results:\n")
+
+    for rank, (score, idx) in enumerate(
+        zip(scores[0], indices[0]), start=1
+    ):
+
+        print(f"Rank: {rank}")
+        print("Document ID:", documents[idx]["id"])
+        print("Document:", documents[idx]["text"])
+        print("Similarity Score:", round(float(score), 4))
+        print("-" * 60)
 
 
 # 6. Display search results

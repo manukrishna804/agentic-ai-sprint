@@ -1,19 +1,25 @@
 import time
 
 from app.retrieval.vector_store import search_documents
+
 from app.generation.answer_generator import generate_answer
 
 
-def answer_question(question: str, k: int = 4):
+def answer_question(
+    question: str,
+    document_id: str,
+    k: int = 4
+):
 
     start_time = time.perf_counter()
 
-    # Step 1: Retrieve relevant chunks
+    # 1. Retrieve relevant chunks
 
     retrieval_start = time.perf_counter()
 
     retrieved_chunks = search_documents(
-        question,
+        question=question,
+        document_id=document_id,
         k=k
     )
 
@@ -24,36 +30,41 @@ def answer_question(question: str, k: int = 4):
     if not retrieved_chunks:
 
         return {
-            "answer": "No relevant information found in the document.",
+            "answer": "I couldn't find relevant information in this document.",
             "sources": [],
             "metrics": {}
         }
 
-    # Step 2: Construct context
+    # 2. Construct context
 
     context_parts = []
 
     sources = []
 
+    seen_pages = set()
+
     for chunk in retrieved_chunks:
 
-        page_number = chunk["metadata"]["page_number"]
+        metadata = chunk["metadata"]
 
-        content = chunk["content"]
+        page_number = metadata["page_number"]
 
         context_parts.append(
-            f"[Page {page_number}]\n{content}"
+            f"[Page {page_number}]\n{chunk['content']}"
         )
 
-        sources.append({
-            "page_number": page_number,
-            "filename": chunk["metadata"]["filename"],
-            "content": content
-        })
+        if page_number not in seen_pages:
+
+            sources.append({
+                "filename": metadata["filename"],
+                "page_number": page_number
+            })
+
+            seen_pages.add(page_number)
 
     context = "\n\n".join(context_parts)
 
-    # Step 3: Generate answer
+    # 3. Generate answer
 
     generation_start = time.perf_counter()
 
@@ -70,7 +81,7 @@ def answer_question(question: str, k: int = 4):
         time.perf_counter() - start_time
     ) * 1000
 
-    # Step 4: Return response
+    # 4. Return response
 
     return {
 
@@ -94,11 +105,7 @@ def answer_question(question: str, k: int = 4):
                 total_latency, 2
             ),
 
-            "prompt_tokens": result["usage"]["prompt_tokens"],
-
-            "completion_tokens": result["usage"]["completion_tokens"],
-
-            "total_tokens": result["usage"]["total_tokens"]
+            **result["usage"]
 
         }
 

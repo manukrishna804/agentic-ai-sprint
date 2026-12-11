@@ -1,5 +1,7 @@
 
-import { useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { useState, useEffect } from "react";
 import { askQuestion } from "../services/api";
 
 function ChatInterface({ document, onMetricsUpdate }) {
@@ -8,7 +10,31 @@ function ChatInterface({ document, onMetricsUpdate }) {
     const [messages, setMessages] = useState([]);
     const [loading, setLoading] = useState(false);
 
+    // Reset conversation when a different document is uploaded
+    useEffect(() => {
+        setMessages([]);
+        setQuestion("");
+
+        if (onMetricsUpdate) {
+            onMetricsUpdate(null);
+        }
+    }, [document?.document_id]);
+
+
+    // Clear chat history
+    const handleClearChat = () => {
+        setMessages([]);
+        setQuestion("");
+
+        if (onMetricsUpdate) {
+            onMetricsUpdate(null);
+        }
+    };
+
+
+    // Submit question to RAG pipeline
     const handleSubmit = async (e) => {
+
         e.preventDefault();
 
         if (!question.trim() || !document || loading) return;
@@ -70,6 +96,7 @@ function ChatInterface({ document, onMetricsUpdate }) {
         }
     };
 
+
     return (
 
         <div className="chat-card">
@@ -99,12 +126,29 @@ function ChatInterface({ document, onMetricsUpdate }) {
 
                         <div>
                             <strong>{document.filename}</strong>
+
                             <small>
                                 {document.total_pages} pages · Ready
                             </small>
                         </div>
 
-                        <span className="ready-badge">Indexed</span>
+                        <span className="ready-badge">
+                            Indexed
+                        </span>
+
+                        {/* Clear Chat Button */}
+
+                        {messages.length > 0 && (
+
+                            <button
+                                className="clear-chat-btn"
+                                onClick={handleClearChat}
+                                type="button"
+                            >
+                                Clear Chat
+                            </button>
+
+                        )}
 
                     </div>
 
@@ -129,6 +173,7 @@ function ChatInterface({ document, onMetricsUpdate }) {
 
                         )}
 
+
                         {messages.map((message, index) => (
 
                             <div
@@ -137,16 +182,36 @@ function ChatInterface({ document, onMetricsUpdate }) {
                             >
 
                                 <div className="message-label">
+
                                     {message.role === "user"
                                         ? "You"
                                         : "DocuMind AI"}
+
                                 </div>
+
+
+                                {/* Markdown Answer Rendering */}
 
                                 <div className="message-content">
-                                    {message.content}
+
+                                    {message.role === "assistant" ? (
+
+                                        <ReactMarkdown
+                                            remarkPlugins={[remarkGfm]}
+                                        >
+                                            {message.content}
+                                        </ReactMarkdown>
+
+                                    ) : (
+
+                                        message.content
+
+                                    )}
+
                                 </div>
 
-                                {/* PDF page citations */}
+
+                                {/* PDF Page Citations */}
 
                                 {message.sources?.length > 0 && (
 
@@ -158,9 +223,11 @@ function ChatInterface({ document, onMetricsUpdate }) {
                                             (source, sourceIndex) => (
 
                                                 <div key={sourceIndex}>
+
                                                     📄 {source.filename}
                                                     {" — Page "}
                                                     {source.page_number}
+
                                                 </div>
 
                                             )
@@ -174,7 +241,8 @@ function ChatInterface({ document, onMetricsUpdate }) {
 
                         ))}
 
-                        {/* Loading indicator */}
+
+                        {/* Loading Indicator */}
 
                         {loading && (
 
@@ -195,7 +263,7 @@ function ChatInterface({ document, onMetricsUpdate }) {
                     </div>
 
 
-                    {/* Question input */}
+                    {/* Question Input */}
 
                     <form
                         className="chat-input"
@@ -214,7 +282,9 @@ function ChatInterface({ document, onMetricsUpdate }) {
                             type="submit"
                             disabled={loading || !question.trim()}
                         >
+
                             {loading ? "..." : "↑"}
+
                         </button>
 
                     </form>
@@ -224,7 +294,9 @@ function ChatInterface({ document, onMetricsUpdate }) {
             )}
 
         </div>
+
     );
+
 }
 
 export default ChatInterface;

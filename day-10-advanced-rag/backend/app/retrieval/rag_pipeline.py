@@ -1,24 +1,42 @@
 import time
 
-from app.retrieval.vector_store import search_documents
-
+from app.retrieval.hybrid_search import hybrid_search
+from app.retrieval.query_rewriter import rewrite_query
 from app.generation.answer_generator import generate_answer
 
 
 def answer_question(
     question: str,
     document_id: str,
+    chat_history: list = None,
     k: int = 4
 ):
+    """
+    Advanced RAG pipeline:
+
+    1. Query Rewriting
+    2. Vector Search + BM25
+    3. Reciprocal Rank Fusion
+    4. Cross-Encoder Reranking
+    5. Context Construction
+    6. Groq Answer Generation
+    """
 
     start_time = time.perf_counter()
 
-    # 1. Retrieve relevant chunks
+    # 1. Rewrite the question using conversation history
 
     retrieval_start = time.perf_counter()
 
-    retrieved_chunks = search_documents(
+    rewritten_query = rewrite_query(
         question=question,
+        chat_history=chat_history
+    )
+
+    # 2. Hybrid Search + RRF + Cross-Encoder Reranking
+
+    retrieved_chunks = hybrid_search(
+        question=rewritten_query,
         document_id=document_id,
         k=k
     )
@@ -30,23 +48,22 @@ def answer_question(
     if not retrieved_chunks:
 
         return {
+            "question": question,
+            "rewritten_query": rewritten_query,
             "answer": "I couldn't find relevant information in this document.",
             "sources": [],
             "metrics": {}
         }
 
-    # 2. Construct context
+    # 3. Construct context
 
     context_parts = []
-
     sources = []
-
     seen_pages = set()
 
     for chunk in retrieved_chunks:
 
         metadata = chunk["metadata"]
-
         page_number = metadata["page_number"]
 
         context_parts.append(
@@ -64,7 +81,7 @@ def answer_question(
 
     context = "\n\n".join(context_parts)
 
-    # 3. Generate answer
+    # 4. Generate answer using the original question
 
     generation_start = time.perf_counter()
 
@@ -81,32 +98,23 @@ def answer_question(
         time.perf_counter() - start_time
     ) * 1000
 
-    # 4. Return response
+    # 5. Return response
 
     return {
-
         "question": question,
-
+        "rewritten_query": rewritten_query,
         "answer": result["answer"],
-
         "sources": sources,
-
         "metrics": {
-
             "retrieval_latency_ms": round(
                 retrieval_latency, 2
             ),
-
             "generation_latency_ms": round(
                 generation_latency, 2
             ),
-
             "total_latency_ms": round(
                 total_latency, 2
             ),
-
             **result["usage"]
-
         }
-
     }

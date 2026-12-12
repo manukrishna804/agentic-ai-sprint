@@ -3,6 +3,7 @@ import time
 import uuid
 import asyncio
 from contextlib import asynccontextmanager
+from evaluation.evaluate_retrieval import evaluate_retrieval
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -290,7 +291,8 @@ def ask_question(request: QuestionRequest):
 
         result = answer_question(
             question=request.question,
-            document_id=document_id
+            document_id=document_id,
+            chat_history=session["chat_history"][:-1]
         )
 
         add_chat_message(
@@ -327,3 +329,37 @@ def end_user_session(request: EndSessionRequest):
         "session_id": request.session_id,
         "deleted": True
     }
+@app.post("/api/evaluation/run")
+def run_retrieval_evaluation(request: EndSessionRequest):
+
+    session = get_session(request.session_id)
+
+    if session is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Session not found or expired."
+        )
+
+    document_id = session.get("document_id")
+
+    if not document_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Upload a PDF before running evaluation."
+        )
+
+    try:
+
+        results = evaluate_retrieval(
+            document_id=document_id,
+            k=4
+        )
+
+        return results
+
+    except Exception as error:
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Evaluation failed: {str(error)}"
+        )

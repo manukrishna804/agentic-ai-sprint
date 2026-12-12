@@ -4,6 +4,11 @@ from langchain_chroma import Chroma
 
 from app.ingestion.embedding import get_embedding_model
 
+from app.retrieval.bm25_retriever import (
+    add_to_bm25_index,
+    delete_bm25_index
+)
+
 
 COLLECTION_NAME = "documind_session_documents"
 
@@ -33,7 +38,12 @@ def get_vector_store():
 
 
 def add_documents(chunks):
-    """Add document chunks to the in-memory vector store."""
+    """
+    Add document chunks to both ChromaDB and BM25 indexes.
+    """
+
+    if not chunks:
+        return 0
 
     vector_store = get_vector_store()
 
@@ -42,10 +52,16 @@ def add_documents(chunks):
         for chunk in chunks
     ]
 
+    # 1. Add chunks to ChromaDB vector index
     vector_store.add_documents(
         documents=chunks,
         ids=ids
     )
+
+    # 2. Add chunks to BM25 keyword index
+    add_to_bm25_index(chunks)
+
+    print("Document indexed in ChromaDB and BM25.")
 
     return len(chunks)
 
@@ -55,7 +71,9 @@ def search_documents(
     document_id: str,
     k: int = 4
 ):
-    """Retrieve relevant chunks belonging to a document."""
+    """
+    Retrieve relevant chunks using vector similarity search.
+    """
 
     vector_store = get_vector_store()
 
@@ -70,6 +88,7 @@ def search_documents(
     retrieved_chunks = []
 
     for document, score in results:
+
         retrieved_chunks.append({
             "content": document.page_content,
             "metadata": document.metadata,
@@ -80,14 +99,20 @@ def search_documents(
 
 
 def delete_document(document_id: str):
-    """Delete all chunks associated with a document."""
+    """
+    Delete document chunks from both ChromaDB and BM25 indexes.
+    """
 
     vector_store = get_vector_store()
 
+    # 1. Delete from ChromaDB
     vector_store.delete(
         where={
             "document_id": document_id
         }
     )
+
+    # 2. Delete from BM25
+    delete_bm25_index(document_id)
 
     print(f"Deleted document data: {document_id}")

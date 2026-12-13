@@ -1,0 +1,21 @@
+query,expected_intent,predicted_intent,confidence,correct
+"Hello, how are you?",chat,chat,0.99,True
+Explain the difference between AI and ML.,chat,chat,0.95,True
+What is Python programming?,chat,chat,0.95,True
+Explain supervised learning.,chat,chat,0.95,True
+What is the purpose of deep learning?,chat,chat,0.95,True
+Tell me about neural networks.,chat,chat,0.95,True
+What does our knowledge base say about RAG?,rag,rag,0.95,True
+Summarize my uploaded PDF.,rag,rag,0.99,True
+Find information about embeddings in my document.,rag,rag,0.95,True
+"According to our knowledge base, explain LangGraph.",rag,rag,0.95,True
+Search my documents for information about vector databases.,rag,rag,0.95,True
+What does the stored information say about Agentic AI?,rag,rag,0.95,True
+Calculate 500 * 25.,tools,tools,0.99,True
+What is 25 percent of 800?,tools,tools,0.99,True
+Add 150 and 350.,tools,tools,0.99,True
+Calculate the square of 15.,tools,tools,0.99,True
+Divide 1000 by 25.,tools,tools,0.99,True
+What is 144 divided by 12?,tools,tools,0.99,True
+Good morning!,chat,chat,0.95,True
+Find the percentage of 45 out of 90.,tools,tools,0.99,True

@@ -1,6 +1,5 @@
 from utils.calculator import calculate
-
-
+from utils.token_tracker import record_usage
 def tools_node(state):
 
     print("\n[TOOLS NODE EXECUTED]")
@@ -26,6 +25,8 @@ def tools_node(state):
     """
 
     response = llm.invoke(prompt)
+    usage = response.usage_metadata
+    record_usage("tools", usage)
 
     expression = response.content.strip()
 

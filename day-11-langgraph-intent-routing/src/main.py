@@ -1,5 +1,6 @@
 from graph import app
-
+from utils.token_tracker import display_usage
+from utils.token_tracker import display_usage, save_usage_to_csv
 
 def run_agent(query):
 
@@ -36,3 +37,7 @@ if __name__ == "__main__":
             break
 
         run_agent(query)
+
+    # Display token usage when application exits
+    display_usage()
+    save_usage_to_csv()

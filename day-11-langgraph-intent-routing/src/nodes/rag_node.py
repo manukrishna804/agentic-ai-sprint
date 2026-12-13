@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
-
+from utils.token_tracker import record_usage
 from utils.retriever import (
     load_documents,
     create_vector_index,
@@ -58,6 +58,8 @@ def rag_node(state):
     """
 
     response = llm.invoke(prompt)
+    usage = response.usage_metadata
+    record_usage("rag", usage)
 
     return {
         "response": response.content

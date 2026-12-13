@@ -1,5 +1,5 @@
 Component,API Calls,Input Tokens,Output Tokens,Total Tokens
-classifier,3,800,289,1089
-chat,1,77,46,123
-rag,1,242,163,405
-tools,1,174,51,225
+classifier,3,1037,316,1353
+chat,1,76,52,128
+rag,1,220,180,400
+tools,1,173,61,234

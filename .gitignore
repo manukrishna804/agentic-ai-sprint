@@ -316,3 +316,22 @@ dist/
 .idea/
 .DS_Store
 Thumbs.db
+# Virtual environment
+venv/
+
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# SQLite databases
+*.db
+*.sqlite
+
+# IDE
+.vscode/
+
+# Test cache
+.pytest_cache/

@@ -1,0 +1,14 @@
+DAY 12 - TOKEN SAVINGS EXPERIMENT
+
+Original conversation tokens: 129
+Summarized memory tokens: 77
+Tokens saved: 52
+Token reduction: 40.31%
+
+Observation:
+Conversation summarization reduced the stored
+conversation context by 40.31%.
+
+Note:
+The additional token usage of the summarization
+LLM call has not yet been included.

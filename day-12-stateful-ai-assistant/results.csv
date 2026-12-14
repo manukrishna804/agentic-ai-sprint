@@ -1,0 +1,11 @@
+Experiment,Metric,Value,Unit,Status,Remarks
+Conversation Compression,Original Conversation Tokens,129,tokens,Completed,Before summarization
+Conversation Compression,Summarized Memory Tokens,79,tokens,Completed,After summarization
+Conversation Compression,Tokens Saved,50,tokens,Completed,129 - 79
+Conversation Compression,Token Reduction,38.76,percent,Completed,Reduction in stored context
+Summarization API,Input Tokens,298,tokens,Completed,Groq API usage
+Summarization API,Output Tokens,302,tokens,Completed,Groq API usage
+Summarization API,Total Tokens,600,tokens,Completed,Input + output
+Human Approval,Approval Test,1,test,Passed,Approved action executed
+Human Approval,Rejection Test,1,test,Passed,Rejected action blocked
+Checkpointing,Crash and Resume,1,test,Passed,Restored state after Python restart

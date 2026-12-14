@@ -1,5 +1,6 @@
 from langgraph.graph import StateGraph, START, END
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
+import sqlite3
 from langchain_core.messages import RemoveMessage
 from state import AgentState
 from llm import llm
@@ -62,6 +63,13 @@ builder.add_edge(START, "chatbot")
 builder.add_edge("chatbot", "manage_memory")
 builder.add_edge("manage_memory", END)
 
-memory = InMemorySaver()
+conn = sqlite3.connect(
+    "checkpoints.db",
+    check_same_thread=False
+)
+
+memory = SqliteSaver(conn)
+
+memory.setup()
 
 graph = builder.compile(checkpointer=memory)

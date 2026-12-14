@@ -2,24 +2,30 @@ from llm import llm
 from langchain_core.messages import HumanMessage, AIMessage
 
 
-def summarize_messages(messages, previous_summary=""):
-
+def summarize_messages(
+    messages,
+    previous_summary="",
+    return_usage=False
+):
     conversation = ""
 
+    # Convert messages into readable conversation text
     for message in messages:
+
         if isinstance(message, HumanMessage):
             role = "User"
+
         elif isinstance(message, AIMessage):
             role = "Assistant"
+
         else:
             continue
 
         conversation += f"{role}: {message.content}\n"
 
+    # Summarization prompt
     prompt = f"""
 You are a reliable conversation memory manager.
-
-Your task is to maintain an accurate and cumulative memory.
 
 PREVIOUS SUMMARY:
 {previous_summary if previous_summary else "No previous summary."}
@@ -42,6 +48,12 @@ IMPORTANT RULES:
 Return a concise, structured summary.
 """
 
+    # Generate summary using Groq
     response = llm.invoke(prompt)
 
+    # Return summary and token usage when requested
+    if return_usage:
+        return response.content, response.usage_metadata
+
+    # Default: return only summary
     return response.content

@@ -1,0 +1,18 @@
+DAY 12 - HUMAN-IN-THE-LOOP TEST
+
+Test 1:
+Action: Send an important email
+Human Decision: Yes
+Result: Approved
+Status: PASSED
+
+Test 2:
+Action: Send an important email
+Human Decision: No
+Result: Rejected
+Status: PASSED
+
+Conclusion:
+Successfully implemented human approval using
+LangGraph interrupt(), Command(resume), conditional
+routing, and SQLite checkpointing.

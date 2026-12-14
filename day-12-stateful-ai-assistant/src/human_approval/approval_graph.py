@@ -1,4 +1,5 @@
 import sqlite3
+from pathlib import Path
 
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -7,25 +8,47 @@ from human_approval.approval_state import ApprovalState
 from human_approval.approval import request_approval
 
 
+# Only files inside this directory can be deleted
+DEMO_DIR = Path(__file__).resolve().parents[2] / "demo_files"
+
+
 def approval_node(state: ApprovalState):
     decision = request_approval(state["action"])
     return {"decision": decision}
 
 
 def execute_action(state: ApprovalState):
-    action = state["action"]
-    return {"result": f"Successfully executed: {action}"}
+
+    filename = state["target_file"]
+
+    # Resolve and validate the target path
+    target = (DEMO_DIR / filename).resolve()
+
+    if target.parent != DEMO_DIR.resolve():
+        return {"result": "Deletion blocked: invalid file path."}
+
+    if not target.is_file():
+        return {"result": "File not found. Nothing was deleted."}
+
+    target.unlink()
+
+    return {
+        "result": f"Successfully deleted file: {filename}"
+    }
 
 
 def reject_action(state: ApprovalState):
+
     return {
-        "result": f"Action rejected by human: {state['action']}"
+        "result": f"Deletion rejected. File preserved: {state['target_file']}"
     }
 
 
 def route_after_approval(state: ApprovalState):
+
     if state["decision"] == "approved":
         return "execute"
+
     return "reject"
 
 

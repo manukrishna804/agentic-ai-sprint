@@ -1,10 +1,8 @@
 from graph import graph
-
 from langchain_core.messages import HumanMessage
 
 
 def chat(user_id, message, thread_id):
-
     config = {
         "configurable": {
             "thread_id": thread_id
@@ -13,50 +11,65 @@ def chat(user_id, message, thread_id):
 
     result = graph.invoke(
         {
-            "messages": [
-                HumanMessage(content=message)
-            ],
-            "user_id": user_id,
-            "summary": ""
+            "messages": [HumanMessage(content=message)],
+            "user_id": user_id
         },
         config=config
     )
 
-    return result
+    return result["messages"][-1].content
 
 
 if __name__ == "__main__":
 
-    thread_id = "conversation_002"
+    print("\n====================================")
+    print("     STATEFUL AI ASSISTANT")
+    print("====================================")
+    print("Type 'exit' to quit.")
+    print("Type 'new' to start a new conversation.")
+    print("------------------------------------")
 
-    print("\n--- MESSAGE 1 ---")
+    user_id = input("Enter your user ID: ").strip()
 
-    response1 = chat(
-        user_id="manu",
-        message="Hi! My name is Manu. I am learning Agentic AI.",
-        thread_id=thread_id
-    )
+    thread_id = input("Enter conversation ID: ").strip()
 
-    print("AI:", response1["messages"][-1].content)
+    if not user_id:
+        user_id = "default_user"
 
+    if not thread_id:
+        thread_id = "conversation_001"
 
-    print("\n--- MESSAGE 2 ---")
+    print("\nAssistant is ready!\n")
 
-    response2 = chat(
-        user_id="manu",
-        message="What is my name and what am I learning?",
-        thread_id=thread_id
-    )
+    while True:
 
-    print("AI:", response2["messages"][-1].content)
+        user_input = input("You: ").strip()
 
+        if not user_input:
+            continue
 
-    print("\n--- CONVERSATION HISTORY ---")
+        if user_input.lower() == "exit":
+            print("\nAssistant: Goodbye!")
+            break
 
-    for message in response2["messages"]:
+        if user_input.lower() == "new":
+            thread_id = input("Enter new conversation ID: ").strip()
 
-        print(
-            message.type,
-            ":",
-            message.content
-        )
+            if not thread_id:
+                print("Conversation ID cannot be empty.")
+                continue
+
+            print("\nStarted a new conversation!\n")
+            continue
+
+        try:
+            response = chat(
+                user_id,
+                user_input,
+                thread_id
+            )
+
+            print("\nAssistant:", response, "\n")
+
+        except Exception as error:
+            print("\nError:", error, "\n")

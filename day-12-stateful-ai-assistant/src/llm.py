@@ -16,7 +16,8 @@ if not API_KEY:
 llm = ChatGroq(
     model=MODEL_NAME,
     api_key=API_KEY,
-    temperature=0.3
+    temperature=0.3,
+    max_tokens=250
 )
 
 

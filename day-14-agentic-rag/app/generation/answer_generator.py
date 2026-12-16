@@ -23,33 +23,32 @@ class AnswerGenerator:
             page = doc["metadata"]["page_number"]
 
             context += f"""
-            Document {index + 1}
-            Source: {source}
-            Page: {page}
-            Content:
-            {doc['text']}
-            \n
-            """
+Document {index + 1}
+Source: {source}
+Page: {page}
+Content:
+{doc['text']}
+"""
 
         prompt = f"""
-        You are DocuMind AI, an intelligent document research assistant.
+You are DocuMind AI, an intelligent document research assistant.
 
-        Answer the user's question using ONLY the provided document context.
+Answer the user's question using ONLY the provided document context.
 
-        Instructions:
-        1. Give a clear and accurate answer.
-        2. Do not invent information.
-        3. If the context does not contain enough information, clearly mention it.
-        4. Include source document names and page numbers where relevant.
+Instructions:
+1. Give a clear and accurate answer.
+2. Do not invent information.
+3. If the context does not contain enough information, clearly mention it.
+4. Include source document names and page numbers where relevant.
 
-        DOCUMENT CONTEXT:
-        {context}
+DOCUMENT CONTEXT:
+{context}
 
-        USER QUESTION:
-        {query}
+USER QUESTION:
+{query}
 
-        ANSWER:
-        """
+ANSWER:
+"""
 
         response = self.llm.invoke(prompt)
 

@@ -1,24 +1,39 @@
+
 import sys
+import uuid
 from pathlib import Path
 
-# Add project root before importing app modules
+# --------------------------------------------------
+# 1. Project Path Configuration
+# --------------------------------------------------
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
-# Now import project modules
+# --------------------------------------------------
+# 2. Imports
+# --------------------------------------------------
+
 import streamlit as st
-import os
+
+from groq import RateLimitError
 
 from app.ingestion.pdf_loader import extract_pdf_pages
 from app.ingestion.chunker import create_chunks
 from app.ingestion.embeddings import EmbeddingGenerator
+
 from app.retrieval.vector_store import VectorStore
 from app.retrieval.retriever import Retriever
-from app.retrieval.retriever import Retriever
-from app.generation.answer_generator import AnswerGenerator
+
+from app.agent.rag_agent import RAGAgent
+
+
+# --------------------------------------------------
+# 3. Page Configuration
+# --------------------------------------------------
 
 st.set_page_config(
     page_title="DocuMind AI",
@@ -27,49 +42,129 @@ st.set_page_config(
 )
 
 
+# --------------------------------------------------
+# 4. Application Header
+# --------------------------------------------------
+
 st.title("📚 DocuMind AI")
 
 st.subheader("Agentic Research Assistant")
 
-st.write(
-    "Upload your research papers and ask intelligent "
-    "questions using Agentic RAG."
-)
+st.markdown("""
+Upload your research papers, ask questions, and receive
+intelligent answers using Agentic RAG.
+
+**Features:**
+- Semantic Document Retrieval
+- Intelligent Document Grading
+- Query Rewriting
+- Iterative Retrieval
+- Tavily Web Search Fallback
+- Session-based Temporary Storage
+""")
 
 
-# Initialize components
+# --------------------------------------------------
+# 5. Initialize Session
+# --------------------------------------------------
+
+if "session_id" not in st.session_state:
+
+    st.session_state.session_id = str(uuid.uuid4())
+
+
+if "uploader_key" not in st.session_state:
+
+    st.session_state.uploader_key = 0
+
+
+# --------------------------------------------------
+# 6. Initialize Components
+# --------------------------------------------------
 
 @st.cache_resource
-def initialize_components():
-    embedding_model = EmbeddingGenerator()
-    vector_store = VectorStore()
-    retriever = Retriever()
-    generator = AnswerGenerator()
+def load_embedding_model():
 
-    return embedding_model, vector_store, retriever, generator
+    return EmbeddingGenerator()
 
 
-embedding_model, vector_store, retriever, generator = initialize_components()
+if "vector_store" not in st.session_state:
+
+    st.session_state.vector_store = VectorStore(
+        session_id=st.session_state.session_id
+    )
 
 
-# Sidebar
+if "embedding_model" not in st.session_state:
 
-st.sidebar.title("Document Management")
+    st.session_state.embedding_model = load_embedding_model()
 
-uploaded_files = st.sidebar.file_uploader(
 
-    "Upload PDF Documents",
+if "retriever" not in st.session_state:
 
-    type=["pdf"],
+    st.session_state.retriever = Retriever(
+        embedding_model=st.session_state.embedding_model,
+        vector_store=st.session_state.vector_store
+    )
 
-    accept_multiple_files=True
 
+if "rag_agent" not in st.session_state:
+
+    st.session_state.rag_agent = RAGAgent(
+        retriever=st.session_state.retriever
+    )
+
+
+# Retrieve session components
+
+embedding_model = st.session_state.embedding_model
+
+vector_store = st.session_state.vector_store
+
+retriever = st.session_state.retriever
+
+rag_agent = st.session_state.rag_agent
+
+
+# --------------------------------------------------
+# 7. Sidebar - Document Management
+# --------------------------------------------------
+
+st.sidebar.title("📂 Document Management")
+
+st.sidebar.caption(
+    "Your uploaded documents are stored temporarily "
+    "for this browser session."
 )
 
 
-if uploaded_files:
+uploaded_files = st.sidebar.file_uploader(
+    "Upload PDF Documents",
+    type=["pdf"],
+    accept_multiple_files=True,
+    key=f"pdf_uploader_{st.session_state.uploader_key}"
+)
 
-    if st.sidebar.button("Process Documents"):
+
+# --------------------------------------------------
+# 8. Process Uploaded Documents
+# --------------------------------------------------
+
+if st.sidebar.button(
+    "📥 Process Documents",
+    type="primary",
+    use_container_width=True
+):
+
+    if not uploaded_files:
+
+        st.sidebar.warning(
+            "Please upload at least one PDF."
+        )
+
+    else:
+
+        total_chunks = 0
 
         for uploaded_file in uploaded_files:
 
@@ -77,65 +172,107 @@ if uploaded_files:
                 f"Processing {uploaded_file.name}..."
             ):
 
-                # Extract PDF
+                try:
 
-                pages = extract_pdf_pages(
-                    uploaded_file.getvalue()
-                )
-
-                # Create chunks
-
-                chunks = create_chunks(pages)
-
-                if not chunks:
-
-                    st.warning(
-                        f"No extractable text found in {uploaded_file.name}"
+                    # Extract PDF pages
+                    pages = extract_pdf_pages(
+                        uploaded_file.getvalue()
                     )
 
-                    continue
+                    # Create chunks
+                    chunks = create_chunks(pages)
 
-                # Generate embeddings
+                    if not chunks:
 
-                texts = [
-                    chunk["text"]
-                    for chunk in chunks
-                ]
+                        st.sidebar.warning(
+                            f"No extractable text in "
+                            f"{uploaded_file.name}"
+                        )
 
-                embeddings = embedding_model.generate_embeddings(
-                    texts
-                )
+                        continue
 
-                # Store in ChromaDB
+                    # Generate embeddings
+                    texts = [
+                        chunk["text"]
+                        for chunk in chunks
+                    ]
 
-                count = vector_store.add_documents(
+                    embeddings = (
+                        embedding_model.generate_embeddings(
+                            texts
+                        )
+                    )
 
-                    chunks,
+                    # Store in session-specific ChromaDB
+                    count = vector_store.add_documents(
+                        chunks=chunks,
+                        embeddings=embeddings,
+                        source_name=uploaded_file.name
+                    )
 
-                    embeddings,
+                    total_chunks += count
 
-                    uploaded_file.name
+                    st.sidebar.success(
+                        f"{uploaded_file.name}: "
+                        f"{count} chunks stored"
+                    )
 
-                )
+                except Exception as e:
 
-                st.success(
-                    f"{uploaded_file.name}: "
-                    f"{count} chunks stored successfully!"
-                )
+                    st.sidebar.error(
+                        f"Error processing "
+                        f"{uploaded_file.name}: {e}"
+                    )
+
+        st.sidebar.success(
+            f"Processing completed. "
+            f"Total chunks: {total_chunks}"
+        )
 
 
-# Database information
+# --------------------------------------------------
+# 9. Clear Session Documents
+# --------------------------------------------------
+
+st.sidebar.divider()
+
+if st.sidebar.button(
+    "🗑️ Clear Session Data",
+    use_container_width=True
+):
+
+    vector_store.clear_documents()
+
+    # Reset uploaded file selection
+    st.session_state.uploader_key += 1
+
+    # Clear previous agent execution history
+    rag_agent.execution_trace = []
+
+    # Clear previous answer
+    st.session_state.pop("last_answer", None)
+
+    st.sidebar.success(
+        "All session documents have been deleted."
+    )
+
+    st.rerun()
+
+
+# --------------------------------------------------
+# 10. Knowledge Base Statistics
+# --------------------------------------------------
 
 st.divider()
 
-st.subheader("📊 Knowledge Base")
+st.subheader("📊 Session Knowledge Base")
 
 document_count = vector_store.get_document_count()
 
-col1, col2 = st.columns(2)
+col1, col2, col3 = st.columns(3)
 
 col1.metric(
-    "Total Stored Chunks",
+    "Stored Chunks",
     document_count
 )
 
@@ -144,104 +281,225 @@ col2.metric(
     "MiniLM-L6-v2"
 )
 
-st.info(
-    "Document ingestion completed. "
-    "Question answering will be implemented in the next stages."
+col3.metric(
+    "Agent Retry Limit",
+    rag_agent.max_retries
 )
+
+
+# --------------------------------------------------
+# 11. Question Answering Interface
+# --------------------------------------------------
+
 st.divider()
 
-st.subheader("💬 Ask Your Documents")
+st.subheader("💬 Ask DocuMind AI")
 
-query = st.text_input(
+st.caption(
+    "Ask questions about your uploaded documents. "
+    "If the documents cannot answer, DocuMind AI "
+    "automatically searches the web."
+)
+
+
+question = st.text_input(
     "Enter your question",
-    placeholder="Ask something about your uploaded PDFs..."
-)
-
-top_k = st.slider(
-    "Number of relevant chunks",
-    min_value=1,
-    max_value=10,
-    value=5
-)
-
-if st.button("Generate Answer"):
-    if not query.strip():
-        st.warning("Please enter a question.")
-    elif vector_store.get_document_count() == 0:
-        st.warning("Please upload and process PDF documents first.")
-    else:
-        with st.spinner("Retrieving information..."):
-            retrieved_docs = retriever.retrieve(query, top_k)
-
-        st.write(f"Retrieved {len(retrieved_docs)} relevant chunks.")
-
-        with st.spinner("Generating answer using Groq..."):
-            answer = generator.generate_answer(query, retrieved_docs)
-
-        st.markdown("### 🤖 Answer")
-        st.write(answer)
-
-        with st.expander("📚 View Retrieved Sources"):
-            for index, doc in enumerate(retrieved_docs):
-                st.markdown(f"**Source {index + 1}**")
-                st.write("Document:", doc["metadata"]["source"])
-                st.write("Page:", doc["metadata"]["page_number"])
-                st.write("Distance:", round(doc["distance"], 4))
-                st.write(doc["text"])
-                st.divider()
-st.divider()
-
-st.subheader("🔍 Ask Your Documents")
-
-user_query = st.text_input(
-    "Enter your question"
-)
-
-top_k = st.slider(
-    "Number of retrieved chunks",
-    min_value=1,
-    max_value=10,
-    value=5
+    placeholder="What is YOLOv11 and how does it work?"
 )
 
 
-if st.button("Search Documents"):
+generate_button = st.button(
+    "🚀 Generate Answer",
+    type="primary"
+)
 
-    if not user_query.strip():
+
+if generate_button:
+
+    if not question.strip():
 
         st.warning("Please enter a question.")
 
-    elif vector_store.get_document_count() == 0:
-
-        st.warning("Please upload and process documents first.")
-
     else:
 
-        with st.spinner("Searching relevant information..."):
+        try:
 
-            results = retriever.retrieve(
-                query=user_query,
-                top_k=top_k
-            )
-
-        st.success(
-            f"Retrieved {len(results)} relevant chunks."
-        )
-
-        for index, result in enumerate(results):
-
-            with st.expander(
-                f"Result {index + 1} - {result['metadata']['source']}"
+            with st.spinner(
+                "DocuMind AI is researching your question..."
             ):
 
-                st.write(
-                    "**Page:**",
-                    result["metadata"]["page_number"]
-                )
+                answer = rag_agent.run(question)
 
-                st.write(
-                    "**Cosine Distance:**",
-                    round(result["distance"], 4)
-                )
+                st.session_state.last_answer = answer
 
-                st.write(result["text"])
+            st.success("Answer generated successfully!")
+
+        except RateLimitError:
+
+            st.error(
+                "Groq API rate limit reached. "
+                "Please check your Groq usage limits."
+            )
+
+        except Exception as e:
+
+            st.error(
+                f"An unexpected error occurred: {e}"
+            )
+
+
+# --------------------------------------------------
+# 12. Display Final Answer
+# --------------------------------------------------
+
+if "last_answer" in st.session_state:
+
+    st.divider()
+
+    st.subheader("🤖 Generated Answer")
+
+    st.markdown(
+        st.session_state.last_answer
+    )
+
+
+# --------------------------------------------------
+# 13. Agent Execution Trace
+# --------------------------------------------------
+
+if rag_agent.execution_trace:
+
+    st.divider()
+
+    st.subheader("⚙️ Agent Activity")
+
+    for index, step in enumerate(
+        rag_agent.execution_trace
+    ):
+
+        step_name = step["step"]
+
+        with st.expander(
+            f"Step {index + 1}: {step_name}",
+            expanded=False
+        ):
+
+            for key, value in step.items():
+
+                if key != "step":
+
+                    st.write(
+                        f"**{key.replace('_', ' ').title()}:**",
+                        value
+                    )
+
+
+    # --------------------------------------------------
+    # 14. Execution Summary
+    # --------------------------------------------------
+
+    st.divider()
+
+    st.subheader("📈 Execution Summary")
+
+    trace = rag_agent.execution_trace
+
+    retrieval_steps = [
+        step for step in trace
+        if step["step"] == "Document Retrieval"
+    ]
+
+    grading_steps = [
+        step for step in trace
+        if step["step"] == "Document Grading"
+    ]
+
+    rewriting_steps = [
+        step for step in trace
+        if step["step"] == "Query Rewriting"
+    ]
+
+    web_steps = [
+        step for step in trace
+        if step["step"] == "Web Search"
+    ]
+
+    pdf_used = any(
+        step.get("source") == "PDF"
+        for step in trace
+        if step["step"] == "Answer Generation"
+    )
+
+    web_used = any(
+        step.get("source") == "Web"
+        for step in trace
+        if step["step"] == "Answer Generation"
+    )
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Retrieval Attempts",
+        len(retrieval_steps)
+    )
+
+    col2.metric(
+        "Relevant Chunks",
+        sum(
+            step["relevant_chunks"]
+            for step in grading_steps
+        )
+    )
+
+    col3.metric(
+        "Query Rewrites",
+        len(rewriting_steps)
+    )
+
+    col4.metric(
+        "Web Results",
+        sum(
+            step["results_found"]
+            for step in web_steps
+        )
+    )
+
+    if pdf_used:
+
+        st.success(
+            "Answer generated using uploaded PDF documents."
+        )
+
+    elif web_used:
+
+        st.info(
+            "Answer generated using Tavily web search."
+        )
+
+    else:
+
+        st.warning(
+            "No sufficient information was found."
+        )
+
+
+# --------------------------------------------------
+# 15. Session Information
+# --------------------------------------------------
+
+with st.sidebar.expander("Session Information"):
+
+    st.write(
+        "Session ID:",
+        st.session_state.session_id[:12]
+    )
+
+    st.write(
+        "Storage:",
+        "Temporary In-Memory"
+    )
+
+    st.write(
+        "Stored Chunks:",
+        vector_store.get_document_count()
+    )

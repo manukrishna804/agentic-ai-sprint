@@ -1,0 +1,8 @@
+langgraph
+langchain
+langchain-groq
+langchain-core
+pydantic
+python-dotenv
+pymupdf
+streamlit

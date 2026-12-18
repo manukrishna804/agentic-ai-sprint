@@ -1,0 +1,449 @@
+
+import os
+from dotenv import load_dotenv
+from crewai import Agent, Task, Crew, Process, LLM
+
+
+# ==========================================
+# 1. ENVIRONMENT CONFIGURATION
+# ==========================================
+
+load_dotenv()
+
+if not os.getenv("GROQ_API_KEY"):
+    raise ValueError("GROQ_API_KEY not found in .env file!")
+
+
+# ==========================================
+# 2. LLM CONFIGURATION
+# ==========================================
+
+llm = LLM(
+    model="groq/openai/gpt-oss-20b",
+    temperature=0.2
+)
+
+
+# ==========================================
+# 3. AGENT 1 - JOB DESCRIPTION ANALYST
+# ==========================================
+
+job_analyst = Agent(
+
+    role="Job Description Analyst",
+
+    goal="""
+    Analyze job descriptions and identify important
+    technical skills, soft skills and job requirements.
+
+    Extract requirements accurately without inventing
+    information that is not present in the job description.
+    """,
+
+    backstory="""
+    You are an experienced technical recruiter.
+
+    You specialize in understanding software engineering,
+    Artificial Intelligence and Machine Learning job requirements.
+
+    You can identify essential skills, preferred skills
+    and experience requirements from job descriptions.
+
+    You always distinguish explicitly mentioned requirements
+    from inferred requirements.
+    """,
+
+    llm=llm,
+    verbose=True,
+    allow_delegation=False
+)
+
+
+# ==========================================
+# 4. AGENT 2 - CANDIDATE SKILL MATCHER
+# ==========================================
+
+skill_matcher = Agent(
+
+    role="Candidate Skill Matcher",
+
+    goal="""
+    Compare candidate profiles with job requirements
+    and identify skill gaps accurately.
+
+    Evaluate skills demonstrated through projects,
+    internships, education and practical experience.
+    """,
+
+    backstory="""
+    You are an experienced technical career evaluator.
+
+    You specialize in matching candidate profiles
+    with job descriptions.
+
+    You identify strong matches, partial matches
+    and missing skills.
+
+    You understand that candidates can demonstrate
+    technical skills through practical projects
+    and internship experience.
+
+    You never assume experience or achievements
+    that the candidate has not provided.
+    """,
+
+    llm=llm,
+    verbose=True,
+    allow_delegation=False
+)
+
+
+# ==========================================
+# 5. AGENT 3 - CAREER RECOMMENDATION ADVISOR
+# ==========================================
+
+career_advisor = Agent(
+
+    role="AI Career Recommendation Advisor",
+
+    goal="""
+    Help candidates improve their suitability
+    for a given job by providing practical
+    learning and career recommendations.
+    """,
+
+    backstory="""
+    You are an experienced AI career mentor.
+
+    You specialize in preparing candidates
+    for AI Engineer, Machine Learning Engineer
+    and Software Developer positions.
+
+    You analyze skill gaps and create practical
+    learning roadmaps, project recommendations
+    and technical interview preparation plans.
+
+    You provide realistic recommendations
+    based on the candidate's existing experience.
+    """,
+
+    llm=llm,
+    verbose=True,
+    allow_delegation=False
+)
+
+
+# ==========================================
+# 6. TASK 1 - ANALYZE JOB DESCRIPTION
+# ==========================================
+
+analysis_task = Task(
+
+    description="""
+    Analyze the following job description:
+
+    {job_description}
+
+
+    IMPORTANT RULES:
+
+    1. Extract skills explicitly mentioned in the
+       job description.
+
+    2. Separate explicitly mentioned requirements
+       from inferred requirements.
+
+    3. Do not invent mandatory skills.
+
+    4. Categorize essential and preferred requirements
+       only when supported by the job description.
+
+    5. If information is unavailable, mention
+       that it was not specified.
+
+    6. If the input contains only a job title
+       instead of a complete job description,
+       clearly mention that a detailed analysis
+       is not possible.
+
+    YOUR RESPONSIBILITIES:
+
+    1. Identify technical skills.
+    2. Identify soft skills.
+    3. Categorize essential and preferred requirements.
+    4. Identify experience and education requirements.
+    5. Explain why the identified skills are important.
+
+    Present the result in a structured format.
+    """,
+
+    expected_output="""
+    A structured job analysis report containing:
+
+    1. Job role overview.
+    2. Explicitly mentioned technical skills.
+    3. Soft skills.
+    4. Essential requirements.
+    5. Preferred requirements.
+    6. Experience and education requirements.
+    7. Inferred requirements, clearly labelled.
+    8. Important skills and their significance.
+    """,
+
+    agent=job_analyst
+)
+
+
+# ==========================================
+# 7. TASK 2 - MATCH CANDIDATE PROFILE
+# ==========================================
+
+matching_task = Task(
+
+    description="""
+    Use the job analysis generated by the previous task.
+
+    Compare the job requirements with the following
+    candidate profile:
+
+    {candidate_profile}
+
+
+    YOUR RESPONSIBILITIES:
+
+    1. Identify skills that match strongly.
+
+    2. Identify skills that partially match.
+
+    3. Identify missing skills.
+
+    4. Consider skills demonstrated through:
+       - Technical skills
+       - Academic projects
+       - Personal projects
+       - Internship experience
+       - Practical implementation
+
+    5. Calculate an approximate skill match percentage.
+
+    6. Explain the candidate's strengths.
+
+    7. Recommend the top 3 skills to learn next.
+
+
+    IMPORTANT RULES:
+
+    - Do not assume a skill is missing if the candidate
+      has demonstrated equivalent experience.
+
+    - Distinguish between direct and transferable skills.
+
+    - Do not assume the candidate has professional
+      experience merely because they completed a project.
+
+    - Do not invent projects, achievements or experience.
+
+    - Explain why each skill is classified as strong,
+      partial or missing.
+
+    - Base the matching percentage on the requirements
+      identified in the job analysis.
+
+    Present the result in a structured report.
+    """,
+
+    expected_output="""
+    A candidate skill matching report containing:
+
+    1. Strong matches.
+    2. Partial matches.
+    3. Missing skills.
+    4. Approximate skill match percentage.
+    5. Candidate strengths.
+    6. Evidence from projects and experience.
+    7. Top 3 learning recommendations.
+    """,
+
+    agent=skill_matcher,
+
+    context=[analysis_task]
+)
+
+
+# ==========================================
+# 8. TASK 3 - CAREER RECOMMENDATIONS
+# ==========================================
+
+career_task = Task(
+
+    description="""
+    Analyze the candidate skill matching report
+    generated by the previous agent.
+
+    Based on the identified skill gaps,
+    prepare a practical career improvement plan.
+
+    YOUR RESPONSIBILITIES:
+
+    1. Identify the top 3 skills the candidate
+       should learn next.
+
+    2. Create a realistic 7-day learning roadmap.
+
+    3. Recommend 2 practical projects that
+       demonstrate the missing skills.
+
+    4. Generate 5 technical interview questions
+       based on the job requirements.
+
+    5. Suggest improvements to the candidate's resume.
+
+    IMPORTANT RULES:
+
+    - Avoid recommending skills that the candidate
+      already demonstrates strongly.
+
+    - Do not invent candidate achievements or experience.
+
+    - Keep recommendations realistic for the
+      candidate's current skill level.
+
+    - Prioritize skills that are important
+      for the target job.
+
+    Present the result in a structured report.
+    """,
+
+    expected_output="""
+    A structured career recommendation report containing:
+
+    1. Priority skills to learn.
+    2. Seven-day learning roadmap.
+    3. Two practical project recommendations.
+    4. Five technical interview questions.
+    5. Resume improvement suggestions.
+    """,
+
+    agent=career_advisor,
+
+    context=[matching_task]
+)
+
+
+# ==========================================
+# 9. CREATE CREW
+# ==========================================
+
+crew = Crew(
+
+    agents=[
+        job_analyst,
+        skill_matcher,
+        career_advisor
+    ],
+
+    tasks=[
+        analysis_task,
+        matching_task,
+        career_task
+    ],
+
+    process=Process.sequential,
+
+    verbose=True
+)
+
+
+# ==========================================
+# 10. MULTILINE INPUT FUNCTION
+# ==========================================
+
+def read_multiline(prompt):
+
+    print("\n" + prompt)
+
+    print("Paste your content below.")
+    print("Enter END on a new line when finished.\n")
+
+    lines = []
+
+    while True:
+
+        line = input()
+
+        if line.strip().upper() == "END":
+            break
+
+        lines.append(line)
+
+    return "\n".join(lines).strip()
+
+
+# ==========================================
+# 11. MAIN EXECUTION
+# ==========================================
+
+if __name__ == "__main__":
+
+    print("\n==========================================")
+    print("       AI JOB DESCRIPTION ANALYZER")
+    print("==========================================\n")
+
+    # --------------------------------------
+    # GET JOB DESCRIPTION
+    # --------------------------------------
+
+    job_description = read_multiline(
+        "STEP 1: ENTER THE JOB DESCRIPTION"
+    )
+
+    if not job_description:
+        raise ValueError("Job description cannot be empty!")
+
+
+    # --------------------------------------
+    # GET CANDIDATE PROFILE
+    # --------------------------------------
+
+    candidate_profile = read_multiline(
+        "STEP 2: ENTER YOUR CANDIDATE PROFILE"
+    )
+
+    if not candidate_profile:
+        raise ValueError("Candidate profile cannot be empty!")
+
+
+    # --------------------------------------
+    # START CREW EXECUTION
+    # --------------------------------------
+
+    print("\n==========================================")
+    print("       STARTING CREW EXECUTION")
+    print("==========================================\n")
+
+    result = crew.kickoff(
+
+        inputs={
+
+            "job_description": job_description,
+
+            "candidate_profile": candidate_profile
+
+        }
+
+    )
+
+
+    # ======================================
+    # FINAL OUTPUT
+    # ======================================
+
+    print("\n==========================================")
+    print("          FINAL CAREER REPORT")
+    print("==========================================\n")
+
+    print(result.raw)
+
+    print("\n==========================================")
+    print("          EXECUTION COMPLETED")
+    print("==========================================")

@@ -2,9 +2,8 @@ from crewai import Agent
 from config.llm_config import llm
 
 
-# ==========================================
 # AGENT 1 - JOB DESCRIPTION ANALYST
-# ==========================================
+
 
 job_analyst = Agent(
 
@@ -37,9 +36,9 @@ job_analyst = Agent(
 )
 
 
-# ==========================================
+
 # AGENT 2 - CANDIDATE SKILL MATCHER
-# ==========================================
+
 
 skill_matcher = Agent(
 
@@ -76,9 +75,9 @@ skill_matcher = Agent(
 )
 
 
-# ==========================================
+
 # AGENT 3 - CAREER RECOMMENDATION ADVISOR
-# ==========================================
+
 
 career_advisor = Agent(
 

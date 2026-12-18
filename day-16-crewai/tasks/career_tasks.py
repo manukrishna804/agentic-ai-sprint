@@ -7,9 +7,8 @@ from agents.career_agents import (
 )
 
 
-# ==========================================
 # TASK 1 - ANALYZE JOB DESCRIPTION
-# ==========================================
+
 
 analysis_task = Task(
 
@@ -58,9 +57,9 @@ analysis_task = Task(
 )
 
 
-# ==========================================
+
 # TASK 2 - MATCH CANDIDATE PROFILE
-# ==========================================
+
 
 matching_task = Task(
 
@@ -118,9 +117,9 @@ matching_task = Task(
 )
 
 
-# ==========================================
+
 # TASK 3 - CAREER RECOMMENDATIONS
-# ==========================================
+
 
 career_task = Task(
 

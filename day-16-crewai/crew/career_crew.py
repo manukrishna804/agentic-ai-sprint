@@ -13,9 +13,8 @@ from tasks.career_tasks import (
 )
 
 
-# ==========================================
 # CREATE CAREER ANALYSIS CREW
-# ==========================================
+
 
 crew = Crew(
 

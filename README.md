@@ -1,38 +1,44 @@
-# Agentic AI Sprint
+# 🚀 Agentic AI Sprint
 
-Building practical AI agents, RAG systems, MCP integrations, and multi-agent applications with measurable results.
+**30 Days of Learning Agentic AI Through Hands-on Implementation**
 
 ## About
 
-This repository documents my hands-on journey into Agentic AI engineering through practical implementations, experiments, and real-world projects.
+A practical learning journey focused on building LLM-powered applications, AI agents, RAG systems, and multi-agent architectures.
 
-The focus is on understanding how AI agents work, building reliable LLM-powered applications, integrating external tools, and evaluating system performance.
+This repository contains daily implementations, experiments, and learnings covering Agentic AI concepts using Python and modern AI frameworks.
 
-## Learning Roadmap
+**Progress: 16/30 Days Completed**
 
-- LLM Fundamentals and Prompt Engineering
-- Structured Outputs and Function Calling
-- AI Agents and ReAct Architecture
-- Retrieval-Augmented Generation (RAG)
-- LangGraph and Agent Workflows
-- Multi-Agent Systems
-- Model Context Protocol (MCP)
-- Agent Evaluation and Observability
-- AI Agent Security and Deployment
+## Completed Journey
+
+| Day | Project |
+|---|---|
+| 01 | Streaming Chatbot |
+| 02 | Prompt Engineering Playground |
+| 03 | Structured Data Extractor |
+| 04 | Function Calling Assistant |
+| 05 | Multi-Tool Assistant |
+| 06 | Autonomous Math Agent |
+| 07 | ReAct Research Agent |
+| 08 | Semantic Search |
+| 09 | PDF RAG |
+| 10 | Advanced RAG |
+| 11 | LangGraph Intent Routing |
+| 12 | Stateful AI Assistant |
+| 13 | Text-to-SQL Agent |
+| 14 | Agentic RAG |
+| 15 | CareerForge AI |
+| 16 | CrewAI |
 
 ## Tech Stack
 
-* Python
-* Groq API
-* LangChain
-* LangGraph
-* FastAPI
-* PostgreSQL
-* FAISS
-* Docker
-* Git and GitHub
-
-*Technologies will be added as the projects progress.*
+- **Language:** Python
+- **LLM:** Groq API
+- **Frameworks:** LangChain, LangGraph, CrewAI
+- **AI Concepts:** RAG, ReAct, Function Calling, Multi-Agent Systems
+- **Vector Search:** FAISS, Sentence Transformers
+- **Other Tools:** Pydantic, PostgreSQL, FastAPI, Docker, Git
 
 ## Repository Structure
 
@@ -40,28 +46,22 @@ The focus is on understanding how AI agents work, building reliable LLM-powered 
 agentic-ai-sprint/
 │
 ├── README.md
-└── .gitignore
+├── day-01-streaming-chatbot/
+├── day-02-prompt-playground/
+├── day-03-structured-extractor/
+├── ...
+├── day-14-agentic-rag/
+├── day-15-careerforge-ai/
+└── day-16-crewai/
 ```
 
-Project folders and implementations will be added progressively.
+## Connect With Me
 
-## Progress Tracker
+- **GitHub:** https://github.com/manukrishna804
+- **LinkedIn:** https://www.linkedin.com/in/manukrishna-c-k/
 
-| Phase | Focus | Status |
-|---|---|---|
-| Week 1 | LLM Fundamentals | Upcoming |
-| Week 2 | RAG and Workflows | Upcoming |
-| Week 3 | Multi-Agent Systems and MCP | Upcoming |
-| Capstone | PRPilot | Upcoming |
-
-## Goals
-
-- Build practical AI applications.
-- Understand agent architectures and orchestration.
-- Measure accuracy, latency, token usage, and cost.
-- Develop reliable and secure AI systems.
-- Create portfolio projects demonstrating practical engineering skills.
+I share my daily implementations, experiments, technical learnings, and progress on LinkedIn.
 
 ---
 
-**Learning by building. Measuring by experimenting. Improving continuously.**
+*Learning by Building. Measuring by Experimenting. Improving Continuously.*

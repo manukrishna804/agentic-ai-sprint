@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-
+import sys
 # Database location
 BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "productivity.db"
@@ -32,7 +32,7 @@ def initialize_database():
     conn.commit()
     conn.close()
 
-    print("Database initialized successfully!")
+    print("Database initialized successfully!", file=sys.stderr)
 
 
 if __name__ == "__main__":

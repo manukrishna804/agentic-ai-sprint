@@ -25,6 +25,7 @@ class MCPAgent:
 
         self.llm = Groq(api_key=self.api_key)
 
+        # GPT-OSS-20B
         self.model = "openai/gpt-oss-120b"
 
         self.executor = MCPToolExecutor()
@@ -206,7 +207,7 @@ class MCPAgent:
             arguments["owner"] = self.github_username
             arguments["repo"] = self.github_repo
 
-            # Keep the path selected by the LLM.
+            # Preserve the path supplied by the LLM.
             # Example:
             # day-17-custom-mcp-server/README.md
 
@@ -221,13 +222,13 @@ class MCPAgent:
         if result is None:
             return "Tool returned no result."
 
-        # Check MCP error status
         is_error = (
             getattr(result, "isError", False)
             or getattr(result, "is_error", False)
         )
 
         if is_error:
+
             return (
                 "MCP tool returned an error: "
                 + str(getattr(result, "content", result))
@@ -235,7 +236,6 @@ class MCPAgent:
 
         extracted = []
 
-        # Handle MCP CallToolResult content
         content_items = getattr(result, "content", None)
 
         if not content_items:
@@ -244,14 +244,13 @@ class MCPAgent:
         for item in content_items:
 
             # ------------------------------------------
-            # 1. Normal TextContent
+            # Normal TextContent
             # ------------------------------------------
 
             if hasattr(item, "text") and item.text:
 
                 text = item.text
 
-                # Check for base64-encoded file JSON
                 try:
 
                     data = json.loads(text)
@@ -283,14 +282,14 @@ class MCPAgent:
                 extracted.append(text)
 
             # ------------------------------------------
-            # 2. EmbeddedResource
+            # EmbeddedResource
             # ------------------------------------------
 
             elif hasattr(item, "resource"):
 
                 resource = item.resource
 
-                # Actual GitHub file content is here.
+                # Extract actual GitHub file content
                 if (
                     hasattr(resource, "text")
                     and resource.text
@@ -298,7 +297,6 @@ class MCPAgent:
 
                     extracted.append(resource.text)
 
-                # Handle binary resource content if present.
                 elif (
                     hasattr(resource, "blob")
                     and resource.blob
@@ -420,7 +418,8 @@ Do not include Markdown or explanations outside JSON.
         response = self.llm.chat.completions.create(
             model=self.model,
             messages=messages,
-            temperature=0
+            temperature=0,
+            tool_choice="none"
         )
 
         content = self.get_completion_text(response)
@@ -536,7 +535,8 @@ Provide the final answer based on these results.
         response = self.llm.chat.completions.create(
             model=self.model,
             messages=messages,
-            temperature=0.3
+            temperature=0.3,
+            tool_choice="none"
         )
 
         final_text = self.get_completion_text(response)
@@ -652,7 +652,6 @@ Provide the final answer based on these results.
                     "result": tool_output
                 })
 
-                # Add tool execution result to LLM context
                 messages.append({
                     "role": "assistant",
                     "content": json.dumps(decision)

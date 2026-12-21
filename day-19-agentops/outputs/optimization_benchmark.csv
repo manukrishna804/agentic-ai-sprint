@@ -1,0 +1,6 @@
+question,baseline_input_tokens,optimized_input_tokens,baseline_output_tokens,optimized_output_tokens,baseline_total_tokens,optimized_total_tokens,baseline_latency,optimized_latency,token_reduction_percent,latency_reduction_percent
+What is an AI agent?,130,97,500,99,630,196,1.3953,0.5649,68.89,59.51
+What is RAG?,129,96,500,298,629,394,1.0562,0.8169,37.36,22.66
+What is LangGraph?,129,96,500,248,629,344,1.1156,0.6248,45.31,43.99
+"In AI applications, what is Model Context Protocol (MCP)?",137,104,500,500,637,604,0.8215,0.7065,5.18,14.0
+What is prompt caching?,129,96,500,145,629,241,1.0328,0.7197,61.69,30.32

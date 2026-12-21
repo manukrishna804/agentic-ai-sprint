@@ -1,0 +1,57 @@
+[
+    {
+        "question": "What is an AI agent?",
+        "generated_answer": "",
+        "evaluation": {
+            "correctness": 1,
+            "relevance": 1,
+            "completeness": 1,
+            "overall_score": 1,
+            "reason": "No generated answer was provided, so it cannot be correct, relevant, or complete."
+        }
+    },
+    {
+        "question": "What is RAG?",
+        "generated_answer": "### RAG in the Context of AI & NLP  \n**RAG** stands for **Retrieval\u2011Augmented Generation**. It\u2019s a paradigm that blends two core capabilities of modern language models:\n\n| Component | What it does | Why it matters |\n|-----------|--------------|----------------|\n| **Retriever** | Looks up relevant passages, documents, or knowledge bases based on the user\u2019s query. | Provides up\u2011to\u2011date, domain\u2011specific, or niche information that a generative model might not have memorized. |\n| **Generator** | A large language model (LLM) that produces fluent, context\u2011aware text. | Generates the final answer, explanation, or creative output. |\n| **Fusion** | The retrieved evidence is fed into the generator (often as additional context or via attention mechanisms). | Enables the model to \u201ccite\u201d or \u201cground\u201d its responses, improving factuality and reducing hallucinations. |\n\n---\n\n## How RAG Works (High\u2011Level Flow)\n\n1. **Query Encoding**  \n   The user\u2019s question is encoded into a vector (e.g., using a transformer encoder).\n\n2. **Document Retrieval**  \n   The vector is matched against a large corpus (e.g., Wikipedia, company docs, scientific papers) using similarity search (FAISS, ElasticSearch, etc.). The top\u2011k documents are returned.\n\n3. **Context Fusion**  \n   The retrieved snippets are concatenated or fed into the generator\u2019s attention layers. Some architectures (e.g., RAG\u2011Sequence) treat each snippet as a separate \u201csource\u201d and generate token by token; others (RAG\u2011Token) generate each token conditioned on the most relevant snippet.\n\n4. **Generation**  \n   The LLM produces the final answer, optionally with a confidence score or a citation list.\n\n5. **Post\u2011Processing",
+        "evaluation": {
+            "correctness": 5,
+            "relevance": 5,
+            "completeness": 5,
+            "overall_score": 5,
+            "reason": "The answer accurately defines Retrieval-Augmented Generation, explains its components and workflow, and fully addresses the question."
+        }
+    },
+    {
+        "question": "What is LangGraph?",
+        "generated_answer": "",
+        "evaluation": {
+            "correctness": 1,
+            "relevance": 1,
+            "completeness": 1,
+            "overall_score": 1,
+            "reason": "No answer was provided to evaluate."
+        }
+    },
+    {
+        "question": "In AI applications, what is Model Context Protocol (MCP)?",
+        "generated_answer": "## Model Context Protocol (MCP) \u2013 A Quick\u2011Start Guide\n\n| Term | What it means |\n|------|---------------|\n| **Model Context Protocol (MCP)** | A lightweight, language\u2011agnostic specification that defines how *context* (data, metadata, user state, environment, etc.) is packaged, transmitted, and interpreted by AI models and the systems that host them. |\n| **Why it matters** | Modern AI workloads increasingly need *contextual awareness*\u2014the ability to adapt predictions based on user history, session state, external signals, or domain\u2011specific rules. MCP gives you a standard way to carry that context in a safe, versioned, and interoperable format. |\n\n---\n\n## 1. The Problem MCP Solves\n\n| Pain Point | MCP\u2019s Solution |\n|------------|----------------|\n| **Fragmented context handling** | A single, declarative schema for context that all models and services can understand. |\n| **Version drift** | Explicit versioning of context payloads, so models can declare the context version they support. |\n| **Security & privacy** | Built\u2011in encryption, tokenization, and role\u2011based access controls for sensitive fields. |\n| **Interoperability** | JSON\u2011based, HTTP\u2011friendly, but also supports gRPC, AMQP, and WebSocket transports. |\n| **Observability** | Context metadata (e.g., timestamps, source, provenance) is automatically logged for audit trails. |\n\n---\n\n## 2. Core Concepts\n\n| Concept | Description |\n|---------|-------------|\n| **Context Bundle** | A self\u2011contained package that includes: <br>\u2022 **Payload** \u2013 the actual data (e.g., user profile, session variables). <br>\u2022 **Schema** \u2013 a JSON\u2011Schema or Protobuf definition that validates the payload. <br>\u2022 **Metadata",
+        "evaluation": {
+            "correctness": 2,
+            "relevance": 3,
+            "completeness": 2,
+            "overall_score": 2,
+            "reason": "The answer provides a detailed definition of MCP but does not mention its role in connecting AI applications with external tools and data, which is the key point in the expected answer."
+        }
+    },
+    {
+        "question": "What is prompt caching?",
+        "generated_answer": "## Prompt Caching \u2013 A Quick\u2011Start Guide\n\nPrompt caching is a performance\u2011optimization feature that lets you **reuse the same prompt text (or its tokenized representation) across many calls to a large language model (LLM)** without re\u2011tokenizing or re\u2011processing it each time. Think of it as a \u201cmemoization\u201d layer for the prompt itself.\n\n---\n\n### Why Prompt Caching Matters\n\n| Problem | Prompt Caching Solution |\n|---------|------------------------|\n| **High latency** \u2013 Tokenizing a 1\u2011k\u2011token prompt takes ~5\u202fms, and the model has to re\u2011process it each request. | Cache the tokenized prompt once; subsequent requests skip tokenization and the model can jump straight to the generation step. |\n| **High compute cost** \u2013 The model spends a non\u2011negligible amount of GPU cycles re\u2011computing the same prompt embeddings. | Reuse the pre\u2011computed embeddings; only the new tokens (the \u201ccompletion\u201d part) are processed. |\n| **Limited throughput** \u2013 In high\u2011traffic services, the prompt processing becomes a bottleneck. | Offload prompt work to a cache; the model can handle more requests per second. |\n| **Cost\u2011savings** \u2013 Fewer compute cycles = lower bill. | Each cached prompt reduces the number of tokens the model \u201csees\u201d during inference. |\n\n---\n\n### How Prompt Caching Works (High\u2011Level)\n\n1. **Create a Prompt Cache**  \n   - You register a cache (or a \u201cprompt",
+        "evaluation": {
+            "correctness": 5,
+            "relevance": 5,
+            "completeness": 5,
+            "overall_score": 5,
+            "reason": "The answer accurately explains prompt caching, its purpose, and benefits, fully addressing the question."
+        }
+    }
+]

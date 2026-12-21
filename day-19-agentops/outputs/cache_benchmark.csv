@@ -1,0 +1,6 @@
+question,first_request_status,second_request_status,first_latency,second_latency,latency_reduction_percent
+Explain how an AI agent works.,HIT,HIT,0.0018,0.000642,64.33
+Explain how RAG works.,MISS,HIT,1.331203,0.002966,99.78
+What is LangGraph?,MISS,HIT,0.767289,0.002299,99.7
+What is Model Context Protocol?,MISS,HIT,0.970821,0.003597,99.63
+What is prompt caching?,MISS,HIT,0.585631,0.003376,99.42

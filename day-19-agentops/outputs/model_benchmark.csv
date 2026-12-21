@@ -1,0 +1,5 @@
+question,model,input_tokens,output_tokens,latency
+What is an AI agent?,openai/gpt-oss-20b,77,200,0.2072
+What is an AI agent?,openai/gpt-oss-120b,77,200,0.2804
+What is RAG?,openai/gpt-oss-20b,76,200,0.2117
+What is RAG?,openai/gpt-oss-120b,76,200,0.2808

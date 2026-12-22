@@ -335,3 +335,22 @@ __pycache__/
 
 # Test cache
 .pytest_cache/
+.env
+venv/
+__pycache__/
+*.pyc
+# Environment
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Generated files
+outputs/agent_cache.db
+
+# IDE
+.vscode/
+.idea/

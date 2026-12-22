@@ -25,8 +25,8 @@ class MCPAgent:
 
         self.llm = Groq(api_key=self.api_key)
 
-        # GPT-OSS-20B
-        self.model = "openai/gpt-oss-120b"
+        # Qwen3.8-27B
+        self.model = "qwen/qwen3.8-27b"
 
         self.executor = MCPToolExecutor()
 

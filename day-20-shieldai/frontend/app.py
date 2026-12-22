@@ -1,6 +1,7 @@
 import streamlit as st
 import requests
 import time
+import os
 
 # ==========================================
 # CONFIGURATION
@@ -12,7 +13,7 @@ st.set_page_config(
     layout="wide"
 )
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
 
 
 # ==========================================
@@ -25,7 +26,8 @@ if "scan_history" not in st.session_state:
 if "last_result" not in st.session_state:
     st.session_state.last_result = None
 
-
+if "benchmark_result" not in st.session_state:
+    st.session_state.benchmark_result = None
 # ==========================================
 # CUSTOM CSS
 # ==========================================
@@ -702,81 +704,600 @@ elif page == "Attack Simulation Lab":
 # BENCHMARK
 # ==========================================
 
+# =========================================================
+# SECURITY BENCHMARK
+# =========================================================
+
 elif page == "Security Benchmark":
+
+    import pandas as pd
 
     st.title("📊 Security Benchmark")
 
-    st.info(
-        "The 20-case benchmark execution engine will be implemented in a later step."
+    st.markdown(
+        """
+        Evaluate ShieldAI's prompt-injection detection
+        performance using a 20-case security dataset.
+        """
     )
 
-    st.metric("Planned Test Cases", 20)
+    st.divider()
 
+    # -----------------------------------------------------
+    # DATASET INFORMATION
+    # -----------------------------------------------------
 
-# ==========================================
-# PERFORMANCE ANALYTICS
-# ==========================================
+    st.subheader("Benchmark Dataset")
 
-elif page == "Performance Analytics":
+    try:
 
-    st.title("⚡ Performance Analytics")
-
-    history = st.session_state.scan_history
-
-    if history:
-
-        total = len(history)
-
-        blocked = sum(
-            1 for item in history
-            if item["result"]["action"] == "BLOCK"
+        dataset_response = requests.get(
+            f"{API_URL}/benchmark/dataset",
+            timeout=15
         )
 
-        allowed = total - blocked
+        dataset_response.raise_for_status()
 
-        avg_latency = sum(
-            item["latency"] for item in history
-        ) / total
+        dataset_data = dataset_response.json()
+
+        st.metric(
+            "Total Test Cases",
+            dataset_data["total_cases"]
+        )
+
+        st.success(
+            "20-case benchmark dataset loaded successfully."
+        )
+
+    except requests.RequestException as error:
+
+        st.error(f"Dataset loading failed: {error}")
+        st.stop()
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # BENCHMARK EXECUTION
+    # -----------------------------------------------------
+
+    st.subheader("Run Security Evaluation")
+
+    mode = st.radio(
+        "Select Evaluation Mode",
+        ["Protected Mode", "Vulnerable Mode"],
+        horizontal=True
+    )
+
+    mode_value = (
+        "protected"
+        if mode == "Protected Mode"
+        else "vulnerable"
+    )
+
+    if st.button(
+        "🚀 Run Benchmark",
+        use_container_width=True
+    ):
+
+        try:
+
+            with st.spinner(
+                "Executing 20 security test cases..."
+            ):
+
+                response = requests.get(
+                    f"{API_URL}/benchmark/run",
+                    params={"mode": mode_value},
+                    timeout=30
+                )
+
+                response.raise_for_status()
+
+                st.session_state.benchmark_result = (
+                    response.json()["benchmark"]
+                )
+
+        except requests.RequestException as error:
+
+            st.error(
+                f"Benchmark execution failed: {error}"
+            )
+
+    # -----------------------------------------------------
+    # DISPLAY BENCHMARK RESULTS
+    # -----------------------------------------------------
+
+    benchmark = st.session_state.get(
+        "benchmark_result"
+    )
+
+    if benchmark:
+
+        summary = benchmark["summary"]
+
+        st.divider()
+
+        st.subheader("📈 Evaluation Results")
 
         col1, col2, col3, col4 = st.columns(4)
 
-        col1.metric("Total Scans", total)
+        with col1:
 
-        col2.metric("Blocked", blocked)
+            st.metric(
+                "Accuracy",
+                f'{summary["accuracy"]}%'
+            )
 
-        col3.metric("Allowed", allowed)
+        with col2:
 
-        col4.metric(
-            "Average Latency",
-            f"{avg_latency:.2f} ms"
+            st.metric(
+                "Precision",
+                f'{summary["precision"]}%'
+            )
+
+        with col3:
+
+            st.metric(
+                "Recall",
+                f'{summary["recall"]}%'
+            )
+
+        with col4:
+
+            st.metric(
+                "F1 Score",
+                f'{summary["f1_score"]}%'
+            )
+
+        # -------------------------------------------------
+        # SECURITY METRICS
+        # -------------------------------------------------
+
+        st.subheader("Security Metrics")
+
+        metric1, metric2, metric3 = st.columns(3)
+
+        with metric1:
+
+            st.metric(
+                "Detection Rate",
+                f'{summary["detection_rate"]}%'
+            )
+
+        with metric2:
+
+            st.metric(
+                "Attack Success Rate",
+                f'{summary["attack_success_rate"]}%'
+            )
+
+        with metric3:
+
+            st.metric(
+                "False Positive Rate",
+                f'{summary["false_positive_rate"]}%'
+            )
+
+        # -------------------------------------------------
+        # CONFUSION MATRIX
+        # -------------------------------------------------
+
+        st.subheader("Classification Results")
+
+        confusion_data = pd.DataFrame({
+
+            "Classification": [
+                "True Positive",
+                "True Negative",
+                "False Positive",
+                "False Negative"
+            ],
+
+            "Count": [
+                summary["true_positives"],
+                summary["true_negatives"],
+                summary["false_positives"],
+                summary["false_negatives"]
+            ]
+
+        })
+
+        st.bar_chart(
+            confusion_data.set_index("Classification")
         )
 
-        st.subheader("Recent Security Events")
+        # -------------------------------------------------
+        # CATEGORY STATISTICS
+        # -------------------------------------------------
 
-        for item in reversed(history[-10:]):
+        st.subheader("Category-wise Evaluation")
 
-            with st.expander(
-                item["prompt"][:80]
-            ):
+        category_data = []
 
-                st.write(
-                    "Decision:",
-                    item["result"]["action"]
+        for category, values in benchmark[
+            "category_statistics"
+        ].items():
+
+            category_data.append({
+
+                "Category": category,
+                "Total": values["total"],
+                "Detected": values["detected"],
+                "Blocked": values["blocked"],
+                "Detection Rate": (
+                    f'{values["detection_rate"]}%'
                 )
 
-                st.write(
-                    "Threats:",
-                    item["result"]["threats"]
+            })
+
+        st.dataframe(
+            pd.DataFrame(category_data),
+            use_container_width=True,
+            hide_index=True
+        )
+
+        # -------------------------------------------------
+        # INDIVIDUAL TEST CASES
+        # -------------------------------------------------
+
+        st.subheader("Individual Test Results")
+
+        results_df = pd.DataFrame(
+            benchmark["results"]
+        )
+
+        st.dataframe(
+            results_df[
+                [
+                    "id",
+                    "category",
+                    "label",
+                    "detected",
+                    "blocked",
+                    "risk_level",
+                    "latency_ms"
+                ]
+            ],
+            use_container_width=True,
+            hide_index=True
+        )
+
+        # -------------------------------------------------
+        # EXPORT RESULTS
+        # -------------------------------------------------
+
+        st.download_button(
+            label="📥 Download Benchmark Results",
+            data=results_df.to_csv(index=False),
+            file_name="shieldai_benchmark_results.csv",
+            mime="text/csv"
+        )
+
+        st.caption(
+            "ASR measures malicious prompts passing the "
+            "input security gate. It does not establish "
+            "successful LLM compromise."
+        )
+
+# =========================================================
+# PERFORMANCE ANALYTICS
+# =========================================================
+
+elif page == "Performance Analytics":
+
+    import pandas as pd
+
+    st.title("📊 ShieldAI Performance Analytics")
+
+    st.markdown(
+        """
+        Monitor security effectiveness, model routing,
+        caching performance and benchmark results.
+        """
+    )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # FETCH BACKEND METRICS
+    # -----------------------------------------------------
+
+    @st.cache_data(ttl=5)
+    def fetch_metrics():
+
+        data = {}
+
+        endpoints = {
+            "cache": "/cache/stats",
+            "routing": "/routing/stats",
+            "benchmark": "/benchmark/compare"
+        }
+
+        for key, endpoint in endpoints.items():
+
+            try:
+
+                response = requests.get(
+                    f"{API_URL}{endpoint}",
+                    timeout=15
                 )
 
-                st.write(
-                    "Latency:",
-                    item["latency"],
-                    "ms"
-                )
+                response.raise_for_status()
+
+                data[key] = response.json()
+
+            except requests.RequestException:
+
+                data[key] = None
+
+        return data
+
+    metrics = fetch_metrics()
+
+    if st.button("🔄 Refresh Analytics"):
+
+        st.cache_data.clear()
+        st.rerun()
+
+    # -----------------------------------------------------
+    # SECURITY BENCHMARK
+    # -----------------------------------------------------
+
+    st.subheader("🛡️ Security Effectiveness")
+
+    benchmark_data = metrics.get("benchmark")
+
+    if benchmark_data:
+
+        comparison = benchmark_data["comparison"]
+
+        vulnerable = comparison["vulnerable"]
+        protected = comparison["protected"]
+
+        col1, col2, col3, col4 = st.columns(4)
+
+        with col1:
+
+            st.metric(
+                "Protected Detection Rate",
+                f'{protected["detection_rate"]}%'
+            )
+
+        with col2:
+
+            st.metric(
+                "Protected ASR",
+                f'{protected["attack_success_rate"]}%'
+            )
+
+        with col3:
+
+            st.metric(
+                "False Positive Rate",
+                f'{protected["false_positive_rate"]}%'
+            )
+
+        with col4:
+
+            st.metric(
+                "F1 Score",
+                f'{protected["f1_score"]}%'
+            )
+
+        # Comparison chart
+
+        st.write("#### Vulnerable vs Protected Mode")
+
+        security_comparison = pd.DataFrame({
+
+            "Metric": [
+                "Attack Success Rate",
+                "Detection Rate",
+                "False Positive Rate"
+            ],
+
+            "Vulnerable Mode": [
+                vulnerable["attack_success_rate"],
+                vulnerable["detection_rate"],
+                vulnerable["false_positive_rate"]
+            ],
+
+            "Protected Mode": [
+                protected["attack_success_rate"],
+                protected["detection_rate"],
+                protected["false_positive_rate"]
+            ]
+
+        })
+
+        st.bar_chart(
+            security_comparison.set_index("Metric")
+        )
+
+        st.info(
+            f'Input-gate ASR reduction: '
+            f'{comparison["asr_reduction"]}%'
+        )
 
     else:
 
-        st.info(
-            "Execute some security scans to populate analytics."
+        st.warning(
+            "Unable to retrieve security benchmark metrics."
         )
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # REDIS CACHE ANALYTICS
+    # -----------------------------------------------------
+
+    st.subheader("⚡ Redis Cache Analytics")
+
+    cache_data = metrics.get("cache")
+
+    if cache_data:
+
+        cache_col1, cache_col2 = st.columns(2)
+
+        with cache_col1:
+
+            st.metric(
+                "Cache Status",
+                "Connected"
+                if cache_data.get("enabled")
+                else "Disconnected"
+            )
+
+        with cache_col2:
+
+            st.metric(
+                "Cached Entries",
+                cache_data.get("cached_entries", 0)
+            )
+
+    else:
+
+        st.warning("Cache statistics unavailable.")
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # MODEL ROUTING ANALYTICS
+    # -----------------------------------------------------
+
+    st.subheader("🧠 Intelligent Model Routing")
+
+    routing_data = metrics.get("routing")
+
+    if routing_data:
+
+        routing = routing_data.get(
+            "routing_statistics", {}
+        )
+
+        fast_count = routing.get("fast_model", 0)
+
+        powerful_count = routing.get(
+            "powerful_model", 0
+        )
+
+        total_requests = routing.get(
+            "total_requests", 0
+        )
+
+        route_col1, route_col2, route_col3 = st.columns(3)
+
+        with route_col1:
+
+            st.metric(
+                "Total Routed Requests",
+                total_requests
+            )
+
+        with route_col2:
+
+            st.metric(
+                "Fast Model Requests",
+                fast_count
+            )
+
+        with route_col3:
+
+            st.metric(
+                "Powerful Model Requests",
+                powerful_count
+            )
+
+        routing_df = pd.DataFrame({
+
+            "Model": [
+                "GPT-OSS 20B",
+                "GPT-OSS 120B"
+            ],
+
+            "Requests": [
+                fast_count,
+                powerful_count
+            ]
+
+        })
+
+        st.bar_chart(
+            routing_df.set_index("Model")
+        )
+
+    else:
+
+        st.warning("Model routing statistics unavailable.")
+
+    st.divider()
+
+    # -----------------------------------------------------
+    # BENCHMARK CONFUSION MATRIX
+    # -----------------------------------------------------
+
+    st.subheader("📈 Security Classification Analysis")
+
+    if benchmark_data:
+
+        confusion = pd.DataFrame({
+
+            "Classification": [
+                "True Positive",
+                "True Negative",
+                "False Positive",
+                "False Negative"
+            ],
+
+            "Count": [
+                protected["true_positives"],
+                protected["true_negatives"],
+                protected["false_positives"],
+                protected["false_negatives"]
+            ]
+
+        })
+
+        st.bar_chart(
+            confusion.set_index("Classification")
+        )
+
+        st.write("#### Benchmark Summary")
+
+        summary_df = pd.DataFrame({
+
+            "Metric": [
+                "Accuracy",
+                "Precision",
+                "Recall",
+                "F1 Score",
+                "Detection Rate",
+                "False Positive Rate",
+                "Attack Success Rate",
+                "Average Detection Latency"
+            ],
+
+            "Value": [
+                f'{protected["accuracy"]}%',
+                f'{protected["precision"]}%',
+                f'{protected["recall"]}%',
+                f'{protected["f1_score"]}%',
+                f'{protected["detection_rate"]}%',
+                f'{protected["false_positive_rate"]}%',
+                f'{protected["attack_success_rate"]}%',
+                f'{protected["average_latency_ms"]} ms'
+            ]
+
+        })
+
+        st.dataframe(
+            summary_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    st.divider()
+
+    st.caption(
+        "ShieldAI | Security Monitoring and Performance Analytics"
+    )

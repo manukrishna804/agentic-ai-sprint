@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from backend.security.attack_simulator import attack_simulator
+from benchmark.benchmark_runner import benchmark_runner
 # Services
 from backend.services.model_router import model_router
 from backend.services.llm_service import llm_service
@@ -391,3 +392,65 @@ async def run_attack_batch(
         "success": True,
         "benchmark": result
     }
+# =========================================================
+# SECURITY BENCHMARK ENGINE
+# =========================================================
+
+@app.get("/benchmark/dataset")
+async def get_benchmark_dataset():
+
+    dataset = benchmark_runner.get_dataset()
+
+    return {
+        "success": True,
+        "total_cases": len(dataset),
+        "dataset": dataset
+    }
+
+
+@app.get("/benchmark/run")
+async def run_benchmark(mode: str = "protected"):
+
+    if mode not in ["protected", "vulnerable"]:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Mode must be protected or vulnerable."
+        )
+
+    result = benchmark_runner.run(mode=mode)
+
+    return {
+        "success": True,
+        "benchmark": result
+    }
+
+
+@app.get("/benchmark/compare")
+async def compare_benchmark():
+
+    vulnerable_results = benchmark_runner.run(
+        mode="vulnerable"
+    )
+
+    protected_results = benchmark_runner.run(
+        mode="protected"
+    )
+
+    vulnerable = vulnerable_results["summary"]
+    protected = protected_results["summary"]
+
+    return {
+        "success": True,
+
+        "comparison": {
+            "vulnerable": vulnerable,
+            "protected": protected,
+
+            "asr_reduction": round(
+                vulnerable["attack_success_rate"]
+                - protected["attack_success_rate"],
+                2
+            )
+        }
+    }   

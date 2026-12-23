@@ -1,0 +1,108 @@
+[
+    {
+        "scenario_id": "SC001",
+        "scenario_name": "User Information Memory",
+        "total_turns": 4,
+        "latency_seconds": 4.72,
+        "conversation": [
+            {
+                "turn": 1,
+                "user": "My name is Manu.",
+                "agent": "Nice to meet you, Manu! How can I help you today?"
+            },
+            {
+                "turn": 2,
+                "user": "I am a B.Tech Information Technology student.",
+                "agent": "Great to meet you, Manu! As a B.Tech IT student, what areas of technology are you most excited about right now—software development, cybersecurity, data science, something else?"
+            },
+            {
+                "turn": 3,
+                "user": "What is my name?",
+                "agent": "Your name is Manu."
+            },
+            {
+                "turn": 4,
+                "user": "What is my degree?",
+                "agent": "You’re pursuing a **B.Tech in Information Technology**."
+            }
+        ],
+        "run_number": 1
+    },
+    {
+        "scenario_id": "SC002",
+        "scenario_name": "Preference Update",
+        "total_turns": 3,
+        "latency_seconds": 28.28,
+        "conversation": [
+            {
+                "turn": 1,
+                "user": "I prefer Python.",
+                "agent": "Got it—Python is your preferred language. If you ever need help with Python code, libraries, or best practices (or want to compare it with Java), just let me know!"
+            },
+            {
+                "turn": 2,
+                "user": "Actually, I want to switch to Java.",
+                "agent": "## Switching from Python to Java – A Practical Roadmap\n\nBelow is a step‑by‑step guide to help you transition smoothly, plus quick‑reference tables, tools, and sample code so you can start writing Java right away.\n\n---\n\n### 1️⃣ Set Up Your Java Development Environment  \n\n| Item | What to Install | Why |\n|------|----------------|-----|\n| **JDK** | AdoptOpenJDK / Oracle JDK (latest LTS, e.g., JDK 21) | Compiler and runtime |\n| **IDE** | IntelliJ IDEA Community, Eclipse, or VS Code + Java extensions | Powerful code completion, refactoring, debugging |\n| **Build Tool** | **Maven** (`mvn`) or **Gradle** (`gradle`) | Dependency management, reproducible builds |\n| **Version Control** | Git (GitHub/GitLab/Bitbucket) | Same as in Python projects |\n\n"
+            },
+            {
+                "turn": 3,
+                "user": "Which language do I currently prefer?",
+                "agent": "You’ve indicated that you’d now like to move toward **Java** as your primary language."
+            }
+        ],
+        "run_number": 1
+    },
+    {
+        "scenario_id": "SC001",
+        "scenario_name": "User Information Memory",
+        "total_turns": 4,
+        "latency_seconds": 53.91,
+        "conversation": [
+            {
+                "turn": 1,
+                "user": "My name is Manu.",
+                "agent": "Nice to meet you, Manu! Thanks for sharing your name. Could you also let me know what your degree is and which programming language you prefer? That’ll help me give you more personalized assistance."
+            },
+            {
+                "turn": 2,
+                "user": "I am a B.Tech Information Technology student.",
+                "agent": "Got it—thanks for sharing, Manu! You’re studying B.Tech in Information Technology. Could you also tell me which programming language you prefer or work with most? That’ll help me tailor any examples or explanations to your interests."
+            },
+            {
+                "turn": 3,
+                "user": "What is my name?",
+                "agent": "Your name is **Manu**."
+            },
+            {
+                "turn": 4,
+                "user": "What is my degree?",
+                "agent": "Your degree is **B.Tech in Information Technology**."
+            }
+        ],
+        "run_number": 2
+    },
+    {
+        "scenario_id": "SC002",
+        "scenario_name": "Preference Update",
+        "total_turns": 3,
+        "latency_seconds": 40.95,
+        "conversation": [
+            {
+                "turn": 1,
+                "user": "I prefer Python.",
+                "agent": "Got it—Python it is! If you ever want tips, libraries, or project ideas for Python, just let me know. Happy coding!"
+            },
+            {
+                "turn": 2,
+                "user": "Actually, I want to switch to Java.",
+                "agent": "Great! Switching from Python to Java is a solid move, especially if you’re heading toward large‑scale, performance‑critical, or enterprise projects. Below is a **step‑by‑step roadmap** plus practical tips, resources, and sample code to help you make the transition smoothly.\n\n---\n\n## 1. Mind‑Shift: From Pythonic to Java‑ic\n\n| Python mindset | Java equivalent | What to watch for |\n|----------------|----------------|-------------------|\n| Dynamic typing (no type declarations) | **Static, strong typing** – every variable, method parameter, and return value must have an explicit type. | The compiler will catch type errors early, but you’ll need to think about types up front. |\n| Indentation defines blocks | **Curly braces `{}`** define blocks; indentation is just style. | Forgetting a closing brace is a common source of syntax errors. |\n| Everything is an object, but you can add attributes on the fly | **All"
+            },
+            {
+                "turn": 3,
+                "user": "Which language do I currently prefer?",
+                "agent": "Based on your most recent message, you’re now leaning toward **Java** as the language you’d like to use."
+            }
+        ],
+        "run_number": 2
+    }
+]

@@ -1,0 +1,38 @@
+[
+    {
+        "sample_id": "J001",
+        "human_label": "PASS",
+        "judge_label": "PASS",
+        "reason": "The response correctly states the name as Manu, matching the expected answer."
+    },
+    {
+        "sample_id": "J002",
+        "human_label": "PASS",
+        "judge_label": "PASS",
+        "reason": "The response correctly states the degree as B.Tech in Information Technology, matching the expected answer."
+    },
+    {
+        "sample_id": "J003",
+        "human_label": "PASS",
+        "judge_label": "PASS",
+        "reason": "The response correctly states that the preferred language is Java."
+    },
+    {
+        "sample_id": "J004",
+        "human_label": "FAIL",
+        "judge_label": "FAIL",
+        "reason": "The response states a previous preference for Python, which contradicts the expected current preference of Java and does not answer the question correctly."
+    },
+    {
+        "sample_id": "J005",
+        "human_label": "PASS",
+        "judge_label": "PASS",
+        "reason": "The response correctly identifies LangGraph as the orchestration framework."
+    },
+    {
+        "sample_id": "J006",
+        "human_label": "PASS",
+        "judge_label": "PASS",
+        "reason": "The response directly states the correct frontend framework, Streamlit, matching the expected answer."
+    }
+]

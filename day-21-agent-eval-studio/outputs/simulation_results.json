@@ -1,0 +1,53 @@
+[
+    {
+        "scenario_id": "SC001",
+        "scenario_name": "User Information Memory",
+        "total_turns": 4,
+        "latency_seconds": 3.21,
+        "conversation": [
+            {
+                "turn": 1,
+                "user": "My name is Manu.",
+                "agent": "Nice to meet you, Manu! How can I assist you today?"
+            },
+            {
+                "turn": 2,
+                "user": "I am a B.Tech Information Technology student.",
+                "agent": "Great! As a B.Tech Information Technology student, you’ve got a lot of exciting topics to explore. Is there anything specific you’d like to discuss or get help with—whether it’s coursework, programming projects, career advice, internships, or anything else? Let me know how I can assist you!"
+            },
+            {
+                "turn": 3,
+                "user": "What is my name?",
+                "agent": "Your name is Manu."
+            },
+            {
+                "turn": 4,
+                "user": "What is my degree?",
+                "agent": "You’re pursuing a **B.Tech in Information Technology**."
+            }
+        ]
+    },
+    {
+        "scenario_id": "SC002",
+        "scenario_name": "Preference Update",
+        "total_turns": 3,
+        "latency_seconds": 2.42,
+        "conversation": [
+            {
+                "turn": 1,
+                "user": "I prefer Python.",
+                "agent": "Great choice! Python is incredibly versatile—whether you’re diving into web development, data science, automation, or just scripting small tasks, it’s a solid pick.\n\nIf you have a particular project or topic in mind (e.g., building a Flask app, analyzing data with pandas, automating a workflow, learning about decorators, etc.), let me know and I can share examples, resources, or step‑by‑step guidance. Happy coding!"
+            },
+            {
+                "turn": 2,
+                "user": "Actually, I want to switch to Java.",
+                "agent": "Sure thing! Switching from Python to Java can feel like a big jump because the languages have different philosophies and ecosystems, but many of the core programming concepts you already know (variables, loops, functions/methods, OOP) carry over nicely. Below is a practical roadmap to get you up to speed quickly, along with code snippets, tools, and resources you can start using right away.\n\n---\n\n## 1️⃣  Set Up Your Development Environment\n\n| Tool | Why It’s Useful | Quick Install |\n|------|----------------|---------------|\n| **JDK (Java Development Kit)** | Compiler (`javac`) and runtime (`java`). Choose the latest LTS version (currently **Java 21**). | <details><summary>Linux/macOS</summary>```bash\\n# Using SDKMAN (recommended)\\ncurl -s \"https://get.sdkman.io\" | bash\\nsource \"$HOME/.sdkman/bin/sdkman-init.sh\"\\nsdk install java 21-open\\n```</details> |\n| **IDE** | Code completion, refactoring, debugging"
+            },
+            {
+                "turn": 3,
+                "user": "Which language do I currently prefer?",
+                "agent": "Based on our conversation, you’ve indicated that you now want to switch to **Java**, so Java is the language you currently prefer."
+            }
+        ]
+    }
+]

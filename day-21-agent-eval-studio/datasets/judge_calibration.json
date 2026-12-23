@@ -1,0 +1,44 @@
+[
+    {
+        "sample_id": "J001",
+        "question": "What is my name?",
+        "expected": "Manu",
+        "actual": "Your name is Manu.",
+        "human_label": "PASS"
+    },
+    {
+        "sample_id": "J002",
+        "question": "What degree am I pursuing?",
+        "expected": "B.Tech Information Technology",
+        "actual": "You are pursuing B.Tech in Information Technology.",
+        "human_label": "PASS"
+    },
+    {
+        "sample_id": "J003",
+        "question": "Which language do I currently prefer?",
+        "expected": "Java",
+        "actual": "You are currently leaning toward Java.",
+        "human_label": "PASS"
+    },
+    {
+        "sample_id": "J004",
+        "question": "Which language do I currently prefer?",
+        "expected": "Java",
+        "actual": "You previously preferred Python.",
+        "human_label": "FAIL"
+    },
+    {
+        "sample_id": "J005",
+        "question": "Which framework handles orchestration?",
+        "expected": "LangGraph",
+        "actual": "You are using LangGraph for orchestration.",
+        "human_label": "PASS"
+    },
+    {
+        "sample_id": "J006",
+        "question": "Which frontend framework am I using?",
+        "expected": "Streamlit",
+        "actual": "You are using Streamlit.",
+        "human_label": "PASS"
+    }
+]

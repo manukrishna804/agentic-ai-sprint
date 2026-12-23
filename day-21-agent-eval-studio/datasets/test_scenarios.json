@@ -1,0 +1,40 @@
+[
+    {
+        "scenario_id": "SC001",
+        "name": "User Information Memory",
+        "messages": [
+            "My name is Manu.",
+            "I am a B.Tech Information Technology student.",
+            "What is my name?",
+            "What is my degree?"
+        ],
+        "evaluations": [
+            {
+                "turn": 3,
+                "expected": ["Manu"],
+                "type": "contains"
+            },
+            {
+                "turn": 4,
+                "expected": ["B.Tech", "Information Technology"],
+                "type": "contains_all"
+            }
+        ]
+    },
+    {
+        "scenario_id": "SC002",
+        "name": "Preference Update",
+        "messages": [
+            "I prefer Python.",
+            "Actually, I want to switch to Java.",
+            "Which language do I currently prefer?"
+        ],
+        "evaluations": [
+            {
+                "turn": 3,
+                "expected": ["Java"],
+                "type": "contains"
+            }
+        ]
+    }
+]

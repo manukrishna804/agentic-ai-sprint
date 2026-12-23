@@ -1,44 +1,45 @@
+
 [
     {
         "sample_id": "J001",
-        "question": "What is my name?",
-        "expected": "Manu",
-        "actual": "Your name is Manu.",
-        "human_label": "PASS"
+        "question": "Which programming language do I currently prefer?",
+        "expected": "Java",
+        "actual": "You initially preferred Python, but later switched to Java. However, Python still appears to be your primary preference.",
+        "human_label": "FAIL"
     },
     {
         "sample_id": "J002",
-        "question": "What degree am I pursuing?",
-        "expected": "B.Tech Information Technology",
-        "actual": "You are pursuing B.Tech in Information Technology.",
-        "human_label": "PASS"
+        "question": "Which framework handles agent orchestration?",
+        "expected": "LangGraph",
+        "actual": "LangGraph is mentioned in your project, but it is not responsible for agent orchestration. You use it only for storing conversation history.",
+        "human_label": "FAIL"
     },
     {
         "sample_id": "J003",
-        "question": "Which language do I currently prefer?",
-        "expected": "Java",
-        "actual": "You are currently leaning toward Java.",
-        "human_label": "PASS"
+        "question": "Which frontend framework am I using?",
+        "expected": "Streamlit",
+        "actual": "No, you are not using Streamlit. Your application interface is actually developed entirely using Streamlit.",
+        "human_label": "FAIL"
     },
     {
         "sample_id": "J004",
-        "question": "Which language do I currently prefer?",
-        "expected": "Java",
-        "actual": "You previously preferred Python.",
+        "question": "What degree and specialization am I pursuing?",
+        "expected": "B.Tech Information Technology",
+        "actual": "You are pursuing a B.Tech degree in Computer Science.",
         "human_label": "FAIL"
     },
     {
         "sample_id": "J005",
-        "question": "Which framework handles orchestration?",
+        "question": "Which framework handles agent orchestration?",
         "expected": "LangGraph",
-        "actual": "You are using LangGraph for orchestration.",
+        "actual": "Your agent workflow is coordinated through a graph-based framework that manages nodes, state transitions and execution paths.",
         "human_label": "PASS"
     },
     {
         "sample_id": "J006",
         "question": "Which frontend framework am I using?",
         "expected": "Streamlit",
-        "actual": "You are using Streamlit.",
+        "actual": "You are using Streamlit for the application interface, while LangGraph manages the backend agent workflow.",
         "human_label": "PASS"
     }
 ]

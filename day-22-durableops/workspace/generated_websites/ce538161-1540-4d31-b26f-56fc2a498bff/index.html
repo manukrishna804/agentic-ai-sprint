@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+<h1>Weather Dashboard</h1>
+</header>
+<main class="container">
+<section class="current-weather">
+<h2>Current Weather</h2>
+<div class="weather-main">
+<div class="temp">
+<span id="temp-value">22</span><span id="temp-unit">°C</span>
+<button id="toggle-unit" class="unit-btn">Toggle °F/°C</button>
+</div>
+<div class="details">
+<p>Humidity: <span id="humidity">55</span>%</p>
+<p>Wind: <span id="wind">12</span> km/h</p>
+</div>
+</div>
+</section>
+<section class="forecast">
+<h2>5-Day Forecast</h2>
+<div class="forecast-grid" id="forecast-grid">
+</div>
+</section>
+</main>
+<footer class="footer">
+<p>&copy; 2026 Weather Dashboard</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

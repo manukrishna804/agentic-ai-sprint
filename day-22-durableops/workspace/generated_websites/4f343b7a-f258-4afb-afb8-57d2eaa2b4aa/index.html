@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>Weather Dashboard</h1>
+</header>
+<main>
+<section class="current-weather" aria-label="Current Weather">
+<div class="weather-info">
+<h2 id="city">Sample City</h2>
+<p class="temp" id="temperature">--°C</p>
+<p class="details"><span id="humidity">Humidity: --%</span> | <span id="wind">Wind: -- km/h</span></p>
+</div>
+</section>
+<section class="forecast" aria-label="5-Day Forecast">
+<h2>5-Day Forecast</h2>
+<div class="forecast-grid" id="forecast-grid">
+<!-- forecast cards inserted by JS -->
+</div>
+</section>
+</main>
+<footer>
+<p>© 2026 Weather Dashboard Demo</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>

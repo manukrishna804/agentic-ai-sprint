@@ -1,0 +1,12 @@
+{
+    "total_calls": 100,
+    "successful_calls": 100,
+    "failed_calls": 0,
+    "success_rate_percent": 100.0,
+    "average_latency_ms": 694.97,
+    "minimum_latency_ms": 491.46,
+    "maximum_latency_ms": 948.32,
+    "p50_latency_ms": 692.79,
+    "p95_latency_ms": 835.23,
+    "total_execution_time_seconds": 69.86
+}

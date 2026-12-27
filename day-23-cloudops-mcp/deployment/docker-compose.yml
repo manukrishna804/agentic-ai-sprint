@@ -1,0 +1,51 @@
+services:
+
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:latest
+
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      INFO: 1
+      PING: 1
+      VERSION: 1
+      POST: 0
+  
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    networks:
+      - cloudops-internal
+
+    restart: unless-stopped
+
+  cloudops-mcp:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+
+    container_name: cloudops-mcp
+
+    env_file:
+      - ../.env
+
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      DOCKER_HOST: tcp://docker-proxy:2375
+
+    ports:
+      - "127.0.0.1:8001:8000"
+
+    depends_on:
+      - docker-proxy
+
+    networks:
+      - cloudops-internal
+
+    restart: unless-stopped
+
+
+networks:
+  cloudops-internal:
+    driver: bridge

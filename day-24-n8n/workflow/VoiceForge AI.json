@@ -1,0 +1,165 @@
+{
+  "name": "VoiceForge AI",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "VoiceForge AI – Podcast Generator",
+        "formDescription": "Transform your text or article into an AI-generated podcast.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Enter your text or article",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.8,
+      "position": [
+        -640,
+        -240
+      ],
+      "id": "55dcc402-fcfa-48c2-828e-a60cfb57d814",
+      "name": "VoiceForge AI – Podcast Generator",
+      "webhookId": "8757f10a-ce23-42c4-badf-73d2ea8456ab"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer Bearer YOUR_GROQ_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"openai/gpt-oss-20b\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a professional podcast scriptwriter. Convert the provided article into an engaging, natural-sounding podcast conversation between two hosts. Include an interesting introduction, clear explanations, smooth transitions, and a memorable conclusion. Preserve the important facts. Return only the podcast script.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Create a podcast script from this content:\\n\\n{{ $json['Enter your text or article'] }}\"\n    }\n  ],\n  \"temperature\": 0.7,\n  \"max_tokens\": 2000\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        -416,
+        -240
+      ],
+      "id": "f34a1b6e-d339-4276-9e6e-eeef029b89c1",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "xi-api-key",
+              "value": "sk_20eb80282d0e43372c1e4aa9c99b5e10986cca21899c8221"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  {\n    text: $json.choices[0].message.content,\n    model_id: \"eleven_multilingual_v2\",\n    voice_settings: {\n      stability: 0.5,\n      similarity_boost: 0.75\n    }\n  }\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        -192,
+        -240
+      ],
+      "id": "54196fb1-8768-4e0d-807a-2b35f37a9a2e",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "1355167197",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        32,
+        -240
+      ],
+      "id": "ab67a9be-d005-426d-bfe0-eb4f58eb6eed",
+      "name": "Send an audio file",
+      "webhookId": "94d39a94-05d4-44e7-a29f-bb1009c3b407",
+      "credentials": {
+        "telegramApi": {
+          "id": "YX9b7O8LlV1ljDwH",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "VoiceForge AI – Podcast Generator": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "52c692ad-4256-41f3-9d9e-9c390546fefd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "df4e9305e6794c1122cc0892ed93df0a1738cf1136a57d24dc36051271caab5e"
+  },
+  "nodeGroups": [],
+  "id": "rTHEWgPnCSaSeYKg",
+  "tags": []
+}

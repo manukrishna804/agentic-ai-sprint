@@ -320,7 +320,7 @@ Interested in AI/ML Engineering, Agentic AI, and Workflow Automation.
 
 - GitHub: https://github.com/manukrishna804
 - LinkedIn: https://www.linkedin.com/in/manukrishna-c-k/
-- Portfolio: https://manu-s-dev-portfolio-97ov.vercel.app/
+
 
 ---
 

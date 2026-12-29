@@ -1,0 +1,241 @@
+{
+  "name": "JobRadar AI – Telegram Trigger",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -432,
+        -144
+      ],
+      "id": "",
+      "name": "Telegram Trigger",
+      "webhookId": "205f78fb-3f3c-4fa4-a6fc-447ca38649d0",
+      "credentials": {
+        "telegramApi": {
+          "id": "7UUp27LQFQqtbsBs",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53fa2647-7b1c-4c99-b229-14f8998aa288",
+              "name": "role",
+              "value": "={{ $json.message.text.split(',')[0].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "1db78f09-1036-490c-bb2d-2ca686b4aea1",
+              "name": "work_mode",
+              "value": "={{ $json.message.text.split(',')[1].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a40ca535-df6f-4bc2-9870-48635ae071d8",
+              "name": "location",
+              "value": "={{ $json.message.text.split(',')[2].trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "eac0f245-af05-4a51-902a-9b4cd367f7ec",
+              "name": "telegram_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -208,
+        -144
+      ],
+      "id": "57035c5e-b5aa-4144-ba2e-52705a4563a4",
+      "name": "Extract Search Parameters"
+    },
+    {
+      "parameters": {
+        "url": "https://api.adzuna.com/v1/api/jobs/in/search/1",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "app_id",
+              "value": ""
+            },
+            {
+              "name": "app_key",
+              "value": ""
+            },
+            {
+              "name": "what",
+              "value": "={{ $('Extract Search Parameters').item.json.role }}"
+            },
+            {
+              "name": "where",
+              "value": "={{ $('Extract Search Parameters').item.json.location }}"
+            },
+            {
+              "name": "results_per_page",
+              "value": "50"
+            },
+            {
+              "name": "sort_by",
+              "value": "date"
+            },
+            {
+              "name": "max_days_old",
+              "value": "90"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.6,
+      "position": [
+        16,
+        -144
+      ],
+      "id": "6ecd37f6-bed1-48e2-a8f6-9dca4e124c0b",
+      "name": "Search Jobs – Adzuna",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// 1. INPUT\n// ==========================================\n\nconst search = $(\"Extract Search Parameters\").first().json;\n\nconst role = (search.role || \"\").toLowerCase().trim();\nconst requestedLocation = (search.location || \"\").toLowerCase().trim();\nconst workMode = (search.work_mode || \"Any\").toLowerCase().trim();\n\nconst roleWords = role.split(/[\\s,]+/)\n  .filter(word => word.length > 1);\n\n// ==========================================\n// 2. EXTRACT ADZUNA JOBS\n// ==========================================\n\nconst jobs = items.flatMap(item => {\n  const data = item.json;\n\n  if (Array.isArray(data.results)) {\n    return data.results;\n  }\n\n  if (Array.isArray(data)) {\n    return data.flatMap(entry =>\n      Array.isArray(entry.results) ? entry.results : []\n    );\n  }\n\n  if (data.title && data.id) {\n    return [data];\n  }\n\n  return [];\n});\n\nconst now = new Date();\n\n// ==========================================\n// 3. KEYWORDS\n// ==========================================\n\nconst remoteKeywords = [\n  \"remote\",\n  \"work from home\",\n  \"work-from-home\",\n  \"wfh\",\n  \"telecommute\",\n  \"anywhere\",\n  \"distributed team\",\n  \"remote option\"\n];\n\nconst internshipKeywords = [\n  \"intern\",\n  \"internship\",\n  \"trainee\",\n  \"student\",\n  \"graduate\"\n];\n\n// ==========================================\n// 4. PROCESS JOBS\n// ==========================================\n\nconst processedJobs = jobs.map(job => {\n\n  const title = (job.title || \"\").toLowerCase();\n  const description = (job.description || \"\").toLowerCase();\n  const location = (job.location?.display_name || \"\").toLowerCase();\n\n  const combinedText = `${title} ${description}`;\n\n  const isRemote = remoteKeywords.some(keyword =>\n    combinedText.includes(keyword)\n  );\n\n  const titleMatches = roleWords.filter(word =>\n    title.includes(word)\n  ).length;\n\n  const descriptionMatches = roleWords.filter(word =>\n    description.includes(word)\n  ).length;\n\n  const titleScore = roleWords.length\n    ? titleMatches / roleWords.length * 85\n    : 0;\n\n  const descriptionScore = roleWords.length\n    ? descriptionMatches / roleWords.length * 15\n    : 0;\n\n  const isInternship = internshipKeywords.some(keyword =>\n    combinedText.includes(keyword)\n  );\n\n  const experienceScore = role.includes(\"intern\")\n    ? (isInternship ? 10 : 0)\n    : 5;\n\n  const matchScore = Math.min(\n    100,\n    Math.round(\n      (titleScore + descriptionScore) * 0.9 +\n      experienceScore\n    )\n  );\n\n  const postedDate = job.created\n    ? new Date(job.created)\n    : null;\n\n  const ageDays = postedDate && !isNaN(postedDate.getTime())\n    ? (now - postedDate) / 86400000\n    : Infinity;\n\n  const locationMatch =\n    !requestedLocation ||\n    requestedLocation === \"any\" ||\n    location.includes(requestedLocation);\n\n  const workModeMatch =\n    workMode === \"any\" ||\n    workMode === \"\" ||\n    (workMode === \"remote\" && isRemote) ||\n    (workMode === \"onsite\" && !isRemote) ||\n    (workMode === \"hybrid\" && combinedText.includes(\"hybrid\"));\n\n  return {\n    title: job.title || \"Untitled Job\",\n    company: job.company?.display_name || \"Not specified\",\n    location: job.location?.display_name || \"Not specified\",\n    job_url: job.redirect_url || \"\",\n    posted_at: job.created || null,\n    match_score: matchScore,\n    is_remote: isRemote,\n    location_match: locationMatch,\n    work_mode_match: workModeMatch,\n    age_days: Math.floor(ageDays),\n    source: \"Adzuna\"\n  };\n});\n\n// ==========================================\n// 5. REMOVE DUPLICATES\n// ==========================================\n\nconst seen = new Set();\n\nconst uniqueJobs = processedJobs.filter(job => {\n  if (!job.job_url || seen.has(job.job_url)) {\n    return false;\n  }\n\n  seen.add(job.job_url);\n  return true;\n});\n\n// ==========================================\n// 6. SORTING\n// ==========================================\n\nfunction sortJobs(a, b) {\n  return (\n    b.match_score - a.match_score ||\n    new Date(b.posted_at || 0) -\n    new Date(a.posted_at || 0)\n  );\n}\n\n// ==========================================\n// 7. PRIORITY 1: EXACT MATCHES\n// ==========================================\n\nlet selectedJobs = uniqueJobs.filter(job =>\n  job.match_score >= 50 &&\n  job.location_match &&\n  job.work_mode_match &&\n  job.age_days >= 0 &&\n  job.age_days <= 30\n).sort(sortJobs).slice(0, 5);\n\nlet resultType = \"exact\";\n\n// ==========================================\n// 8. PRIORITY 2: CLOSE ALTERNATIVES\n// ==========================================\n\nif (selectedJobs.length === 0) {\n\n  selectedJobs = uniqueJobs.filter(job =>\n    job.match_score >= 50 &&\n    job.age_days >= 0 &&\n    job.age_days <= 30\n  ).sort(sortJobs).slice(0, 5);\n\n  resultType = \"alternative\";\n}\n\n// ==========================================\n// 9. PRIORITY 3: BROADER ALTERNATIVES\n// ==========================================\n\nif (selectedJobs.length === 0) {\n\n  selectedJobs = uniqueJobs.filter(job =>\n    job.match_score >= 30 &&\n    job.age_days >= 0 &&\n    job.age_days <= 90\n  ).sort(sortJobs).slice(0, 5);\n\n  resultType = \"broader_alternative\";\n}\n\n// ==========================================\n// 10. RETURN RESULTS\n// ==========================================\n\nif (selectedJobs.length === 0) {\n  return [{\n    json: {\n      no_jobs_found: true,\n      result_type: \"none\",\n      jobs_found: 0,\n      total_jobs_received: jobs.length,\n      message: \"No suitable jobs found\",\n      search_role: search.role\n    }\n  }];\n}\n\nreturn selectedJobs.map(job => ({\n  json: {\n    ...job,\n    no_jobs_found: false,\n    result_type: resultType\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        -144
+      ],
+      "id": "eafa90c6-69e0-4e6b-820c-ab1cd6de6932",
+      "name": "Filter & Rank Top 5 Jobs",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// ==========================================\n// 1. GET SEARCH PARAMETERS\n// ==========================================\n\nconst search = $(\"Extract Search Parameters\").first().json;\n\nconst role = search.role || \"Not specified\";\nconst location = search.location || \"Any\";\nconst workMode = search.work_mode || \"Any\";\n\nconst telegramId = search.telegram_id;\n\n// ==========================================\n// 2. EXTRACT JOBS\n// ==========================================\n\nconst jobs = items\n  .map(item => item.json)\n  .filter(job =>\n    job &&\n    job.no_jobs_found !== true &&\n    job.job_url\n  );\n\nconst jobsFound = jobs.length;\n\nconst resultType = jobs[0]?.result_type || \"none\";\n\n// ==========================================\n// 3. HTML ESCAPE FUNCTION\n// ==========================================\n\nfunction escapeHTML(text) {\n  return String(text ?? \"\")\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\");\n}\n\n// ==========================================\n// 4. FORMAT POSTING DATE\n// ==========================================\n\nfunction formatDate(date) {\n\n  if (!date) return \"Date unavailable\";\n\n  const parsedDate = new Date(date);\n\n  if (isNaN(parsedDate.getTime())) {\n    return \"Date unavailable\";\n  }\n\n  return new Intl.DateTimeFormat(\"en-IN\", {\n    day: \"numeric\",\n    month: \"short\",\n    year: \"numeric\",\n    timeZone: \"Asia/Kolkata\"\n  }).format(parsedDate);\n}\n\n// ==========================================\n// 5. MESSAGE HEADER\n// ==========================================\n\nlet message = \"\";\n\nmessage += \"🚀 <b>JobRadar AI – Search Results</b>\\n\\n\";\n\nmessage += `🔎 <b>Role:</b> ${escapeHTML(role)}\\n`;\nmessage += `📍 <b>Location:</b> ${escapeHTML(location)}\\n`;\nmessage += `💼 <b>Work Mode:</b> ${escapeHTML(workMode)}\\n`;\n\nmessage += `📊 <b>Matching Jobs:</b> ${jobsFound}\\n\\n`;\n\nmessage += \"━━━━━━━━━━━━━━━━━━\\n\\n\";\n\n// ==========================================\n// 6. HANDLE NO RESULTS\n// ==========================================\n\nif (jobsFound === 0) {\n\n  message += \"❌ <b>No matching jobs found.</b>\\n\";\n  message += \"Try another role or search location.\";\n\n} \n\n// ==========================================\n// 7. RESULT TYPE MESSAGE\n// ==========================================\n\nelse {\n\n  if (resultType === \"exact\") {\n\n    message += \"✅ <b>Exact Matches Found!</b>\\n\\n\";\n\n  } else if (resultType === \"alternative\") {\n\n    message += \"🔎 <b>Closest Matching Opportunities</b>\\n\";\n    message += \"<i>These listings are alternatives to your exact preferences.</i>\\n\\n\";\n\n  } else if (resultType === \"broader_alternative\") {\n\n    message += \"🔎 <b>Broader Job Matches</b>\\n\";\n    message += \"<i>No exact matches were found within 30 days. Showing relevant opportunities from the last 90 days.</i>\\n\\n\";\n\n  }\n\n  // ========================================\n  // 8. FORMAT EACH JOB\n  // ========================================\n\n  jobs.forEach((job, index) => {\n\n    message += `<b>${index + 1}. ${escapeHTML(job.title)}</b>\\n\\n`;\n\n    message += `🏢 <b>Company:</b> ${escapeHTML(job.company)}\\n`;\n\n    message += `📍 <b>Location:</b> ${escapeHTML(job.location)}\\n`;\n\n    message += `📅 <b>Posted:</b> ${formatDate(job.posted_at)}\\n`;\n\n    message += `⏳ <b>Age:</b> ${job.age_days} days ago\\n`;\n\n    message += `📊 <b>Match Score:</b> ${job.match_score}%\\n`;\n\n    message += `💼 <b>Work Mode:</b> ${job.is_remote ? \"Remote\" : \"Not confirmed as remote\"}\\n`;\n\n    message += `🔗 <a href=\"${escapeHTML(job.job_url)}\">View &amp; Apply</a>\\n\\n`;\n\n    message += \"━━━━━━━━━━━━━━━━━━\\n\\n\";\n\n  });\n\n}\n\n// ==========================================\n// 9. FOOTER\n// ==========================================\n\nmessage += \"🤖 <i>Powered by JobRadar AI</i>\\n\";\nmessage += \"⚡ Automated job discovery using n8n\";\n\n// ==========================================\n// 10. RETURN TELEGRAM MESSAGE\n// ==========================================\n\nreturn [{\n  json: {\n    telegram_id: telegramId,\n    telegram_message: message,\n    jobs_found: jobsFound,\n    result_type: resultType\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        -144
+      ],
+      "id": "37c2b709-d43c-4ca1-a1ca-930628136c42",
+      "name": "Format Telegram Message"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.telegram_id }}",
+        "text": "={{ $json.telegram_message }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        656,
+        -144
+      ],
+      "id": "",
+      "name": "Send a text message",
+      "webhookId": "c2cd568d-0e10-4d0a-a864-54d63f55927b",
+      "credentials": {
+        "telegramApi": {
+          "id": "7UUp27LQFQqtbsBs",
+          "name": "Telegram account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Search Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Search Parameters": {
+      "main": [
+        [
+          {
+            "node": "Search Jobs – Adzuna",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Jobs – Adzuna": {
+      "main": [
+        [
+          {
+            "node": "Filter & Rank Top 5 Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter & Rank Top 5 Jobs": {
+      "main": [
+        [
+          {
+            "node": "Format Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "0949f9f5-7075-4877-ac07-358af9ed8b8f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "df4e9305e6794c1122cc0892ed93df0a1738cf1136a57d24dc36051271caab5e"
+  },
+  "nodeGroups": [],
+  "id": "xsinw6xkEf7pFRTk",
+  "tags": []
+}

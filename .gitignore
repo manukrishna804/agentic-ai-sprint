@@ -354,3 +354,7 @@ outputs/agent_cache.db
 # IDE
 .vscode/
 .idea/
+.env
+.venv/
+__pycache__/
+*.pyc

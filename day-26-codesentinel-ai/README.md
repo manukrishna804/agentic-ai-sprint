@@ -344,7 +344,6 @@ Through this project, I explored practical implementation of:
 B.Tech Information Technology | 2023–2027
 
 - GitHub: https://github.com/manukrishna804
-- Portfolio: https://manu-s-dev-portfolio-97ov.vercel.app/
 - LinkedIn: https://www.linkedin.com/
 
 ---

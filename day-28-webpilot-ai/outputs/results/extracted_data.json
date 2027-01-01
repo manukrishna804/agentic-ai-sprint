@@ -1,0 +1,24 @@
+{
+    "items": [
+        {
+            "title": "Python 2.5 Release",
+            "description": "...python-2.5.tgz or python-2.5.tar.bz2, the source archive. The tar.bz2 is considerably smaller, so get that one if your system has the appropriate tools to deal with it. Unpack it with tar -zxvf Python-2.5.tgz (or bzcat Python-2.5.tar.bz2 | tar -xf -). Change to the Python-2.5 directory and run the \"./configure\", \"make\", \"make install\" commands to compile and install Python. Since this is a new version of Python, you may want to use the \"make altinstall\"...",
+            "url": ""
+        },
+        {
+            "title": "Python Software Foundation: Press Release 20-Dec-2019",
+            "description": "...Python 3 will be the only major version of CPython that is actively maintained for bugs and security issues. Users are urged to migrate to a supported version of Python 3 in order to benefit from its many improvements, as well as to avoid potential security vulnerabilities in Python 2.x after April 2020. For the current status of Python 3 versions, see https://devguide.python.org/#status-of-python-branches. Users of commercial Python distributions and commercial applications that embed a Pytho...",
+            "url": ""
+        },
+        {
+            "title": "Release \u2013 Python 2.5.0",
+            "description": "Version: None Released: Sept. 19, 2006 Python 2.5 was released on September 19th 2006. There's a bunch of places you can look for more information on what's new in this release -- see the \"What's New\" section further down this page. This is a final release, and should be suitable for production use. \u2026 View Release Notes",
+            "url": ""
+        },
+        {
+            "title": "Python 2.5.4 Release",
+            "description": "Python 2.5.4 Release Python 2.5.4 We are pleased to announce the release of Python 2.5.4 (final), a bugfix release of Python 2.5, on December 23rd, 2008. Python 2.5.4 has been replaced by a newer bugfix release of Python. Please download Python 2.5.6 instead, unless you need to use the Windows and OS X binaries provided here. This is the last bugfix release of Python 2.5. Future releases of Python 2.5 will only contain security patches; no new features are being added, and no \"regular&...",
+            "url": ""
+        }
+    ]
+}

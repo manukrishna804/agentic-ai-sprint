@@ -1,85 +1,279 @@
-import asyncio
-from playwright.async_api import async_playwright
+
+import os
+import logging
+
+from playwright.async_api import async_playwright, TimeoutError as PlaywrightTimeoutError
+
+
+# Configure browser logs
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
+
+logger = logging.getLogger("WebPilot-Browser")
 
 
 async def execute_browser_task(url: str, plan: dict):
 
-    async with async_playwright() as p:
+    browser = None
 
-        browser = await p.chromium.launch(
-            headless=True
-        )
+    results = {
+        "url": url,
+        "final_url": url,
+        "title": "",
+        "content": "",
+        "screenshot": None,
+        "logs": [],
+        "errors": []
+    }
 
-        page = await browser.new_page()
+    def log_action(message):
 
-        try:
-            print("\n[Browser] Navigating to website...")
+        print(f"[Browser] {message}")
 
-            await page.goto(
-                url,
-                wait_until="domcontentloaded",
-                timeout=30000
+        results["logs"].append(message)
+
+        logger.info(message)
+
+    try:
+
+        async with async_playwright() as p:
+
+            # Step 1: Launch browser
+            log_action("Launching Chromium browser...")
+
+            browser = await p.chromium.launch(
+                headless=True
             )
 
-            results = {
-                "url": url,
-                "title": await page.title(),
-                "content": "",
-                "screenshot": None
-            }
+            page = await browser.new_page()
 
-            for action in plan["actions"]:
+            page.set_default_timeout(15000)
 
+            # Step 2: Navigate
+            log_action(f"Navigating to {url}")
+
+            try:
+
+                await page.goto(
+                    url,
+                    wait_until="domcontentloaded",
+                    timeout=30000
+                )
+
+                results["final_url"] = page.url
+                results["title"] = await page.title()
+
+                log_action("Navigation completed successfully")
+
+            except PlaywrightTimeoutError:
+
+                log_action(
+                    "Navigation timeout. Checking page availability..."
+                )
+
+                if not page.url:
+                    raise RuntimeError(
+                        "Website navigation failed."
+                    )
+
+                results["final_url"] = page.url
+                results["title"] = await page.title()
+
+            # Step 3: Execute planned actions
+            for action in plan.get("actions", []):
+
+                # NAVIGATE
                 if action == "navigate":
-                    print("[Action] Navigation completed")
 
+                    log_action("Navigation action completed")
+
+                # SEARCH
                 elif action == "search":
 
-                    print("[Action] Searching:", plan["keyword"])
+                    keyword = plan.get("keyword", "").strip()
 
-                    # Try to identify a search field
-                    search_box = page.locator(
-                        "input[type='search'], "
-                        "input[name='q'], "
-                        "input[placeholder*='Search' i]"
-                    ).first
+                    if not keyword:
 
-                    if await search_box.count() > 0:
-
-                        await search_box.fill(plan["keyword"])
-                        await search_box.press("Enter")
-
-                        await page.wait_for_load_state(
-                            "domcontentloaded"
+                        log_action(
+                            "Search skipped: no keyword provided"
                         )
 
-                        print("[Action] Search completed")
+                        continue
 
-                    else:
-                        print("[Action] Search field not found")
+                    log_action(f"Searching for: {keyword}")
 
+                    try:
+
+                        search_box = page.locator(
+                            "input[type='search'], "
+                            "input[name='q'], "
+                            "input[placeholder*='Search' i]"
+                        ).first
+
+                        if await search_box.count() > 0:
+
+                            await search_box.fill(keyword)
+
+                            await search_box.press("Enter")
+
+                            await page.wait_for_load_state(
+                                "domcontentloaded",
+                                timeout=15000
+                            )
+
+                            results["final_url"] = page.url
+
+                            log_action("Search completed")
+
+                        else:
+
+                            log_action(
+                                "Search field not found on website"
+                            )
+
+                            results["errors"].append(
+                                "Search field not found"
+                            )
+
+                    except PlaywrightTimeoutError:
+
+                        log_action("Search operation timed out")
+
+                        results["errors"].append(
+                            "Search operation timed out"
+                        )
+
+                # EXTRACT
                 elif action == "extract":
 
-                    print("[Action] Extracting page content")
+                    log_action("Extracting webpage information...")
 
-                    results["content"] = (
-                        await page.locator("body").inner_text()
-                    )[:5000]
+                    try:
 
+                        # Specialized extraction for Books to Scrape
+                        if "books.toscrape.com" in page.url:
+
+                            books = await page.locator(
+                                "article.product_pod"
+                            ).evaluate_all("""
+                                elements => elements.map(book => {
+
+                                    const titleLink =
+                                        book.querySelector("h3 a");
+
+                                    const price =
+                                        book.querySelector(".price_color");
+
+                                    const availability =
+                                        book.querySelector(".availability");
+
+                                    return {
+                                        title:
+                                            titleLink?.getAttribute("title")
+                                            || titleLink?.textContent.trim()
+                                            || "",
+
+                                        price:
+                                            price?.textContent.trim() || "",
+
+                                        availability:
+                                            availability?.textContent.trim()
+                                            || "",
+
+                                        url:
+                                            titleLink?.href || ""
+                                    };
+
+                                })
+                            """)
+
+                            import json
+
+                            results["content"] = json.dumps(
+                                books,
+                                ensure_ascii=False
+                            )
+
+                            log_action(
+                                f"Extracted {len(books)} books"
+                            )
+
+                        else:
+
+                            # Generic extraction for other websites
+                            body = page.locator("body")
+
+                            results["content"] = (
+                                await body.inner_text()
+                            )[:15000]
+
+                            log_action(
+                                "Generic webpage content extracted"
+                            )
+
+                    except Exception as extraction_error:
+
+                        error_message = (
+                            f"Extraction failed: {str(extraction_error)}"
+                        )
+
+                        results["errors"].append(error_message)
+
+                        log_action(error_message)
+
+                # SCREENSHOT
                 elif action == "screenshot":
 
-                    await page.screenshot(
-                        path="outputs/screenshots/result.png",
-                        full_page=True
-                    )
+                    log_action("Capturing webpage screenshot...")
 
-                    results["screenshot"] = (
-                        "outputs/screenshots/result.png"
-                    )
+                    try:
 
-                    print("[Action] Screenshot captured")
+                        os.makedirs(
+                            "outputs/screenshots",
+                            exist_ok=True
+                        )
+
+                        screenshot_path = (
+                            "outputs/screenshots/result.png"
+                        )
+
+                        await page.screenshot(
+                            path=screenshot_path,
+                            full_page=True
+                        )
+
+                        results["screenshot"] = screenshot_path
+
+                        log_action("Screenshot captured successfully")
+
+                    except Exception as screenshot_error:
+
+                        error_message = (
+                            f"Screenshot failed: {str(screenshot_error)}"
+                        )
+
+                        results["errors"].append(error_message)
+
+                        log_action(error_message)
 
             return results
 
-        finally:
+    except Exception as e:
+
+        error_message = f"Browser execution failed: {str(e)}"
+
+        results["errors"].append(error_message)
+
+        log_action(error_message)
+
+        raise
+
+    finally:
+
+        if browser:
+
             await browser.close()
+
+            log_action("Browser closed")

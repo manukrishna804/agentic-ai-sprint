@@ -1,85 +1,181 @@
 # 🌐 WebPilot AI – Intelligent Browser Automation Agent
 
-An AI-powered browser automation agent that understands natural language instructions, generates execution plans, interacts with websites using Playwright, and extracts structured information using Large Language Models.
+> Can an AI agent understand a task, navigate a website, collect the required information, and verify the results — without manually writing browser automation scripts?
 
-**Day 28 of my 30-Day Agentic AI Sprint 🚀**
+**WebPilot AI** is an intelligent browser automation agent that converts natural-language instructions into browser actions. It uses Groq-powered planning and information extraction, Playwright for browser interaction, and a reflection mechanism to verify whether the requested task has been completed.
+
+Instead of writing separate automation scripts for every website, users can provide a URL and describe what they want in plain English.
 
 ---
 
-## 🎯 Project Overview
+## 🚀 Overview
 
-What if you could simply tell an AI agent what information you need from a website and let it handle the browsing?
+WebPilot AI follows an agentic workflow to automate website interaction:
 
-That's the idea behind **WebPilot AI**.
+1. **Understand** – Interpret the user's natural-language instruction.
+2. **Plan** – Generate a structured execution plan.
+3. **Navigate** – Open the target website using Playwright.
+4. **Execute** – Perform the required browser actions.
+5. **Extract** – Collect the requested information using an LLM.
+6. **Reflect** – Check whether the extracted results satisfy the task.
+7. **Replan** – If the task is incomplete, generate an improved plan and retry within a bounded iteration limit.
 
-WebPilot AI combines Large Language Models with browser automation to transform natural language instructions into executable browser tasks.
-
-Users provide a website URL and an instruction. The AI generates an execution plan, Playwright performs the browser actions, and another AI-powered extraction stage converts the collected content into structured JSON.
+The agent can return structured information in JSON format, making the results easier to inspect and reuse.
 
 ---
 
 ## ✨ Key Features
 
-- 🧠 **AI Task Planning:** Converts natural language instructions into structured execution plans using Groq LLM.
-- 🌐 **Browser Automation:** Uses Playwright to navigate websites, interact with search fields, and collect page content.
-- 📊 **Structured Data Extraction:** Extracts meaningful information from website content using an LLM.
-- ✅ **Data Validation:** Uses Pydantic to validate extracted results.
-- 🔒 **URL Security Validation:** Blocks localhost, private IP addresses, and unsupported URL schemes.
-- 📸 **Screenshot Support:** Captures browser screenshots when the execution plan includes the screenshot action.
-- 📥 **JSON Export:** Allows users to download extracted information.
-- 📈 **Performance Benchmarking:** Measures planning, browser execution, extraction, and total execution time.
-- 🖥️ **Interactive Dashboard:** Provides a Streamlit interface to configure and execute browser tasks.
+- **Natural Language Instructions:** Describe browser tasks using simple English.
+- **AI Task Planning:** Groq generates structured plans based on the user's request.
+- **Browser Automation:** Playwright controls Chromium to navigate and interact with websites.
+- **Dynamic Data Extraction:** Extract different fields depending on the task.
+- **Reflection Mechanism:** An AI reflection step checks whether the task is complete.
+- **Bounded Replanning:** The agent can reconsider its plan when the result is incomplete, with a maximum iteration limit.
+- **URL Security Validation:** Validates URLs and blocks localhost and private-network destinations.
+- **Structured Output:** Uses Pydantic to validate extracted data.
+- **Execution Logs:** Displays browser execution information and errors.
+- **Streamlit Interface:** Provides a simple interface for submitting tasks and viewing results.
+- **JSON and CSV Export:** Makes extracted information available in reusable formats.
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ Architecture
 
 ```text
-              USER
-                |
-                v
-       Streamlit Dashboard
-                |
-                v
-       Website URL + Instruction
-                |
-                v
-          URL Validation
-                |
-                v
-         AI Task Planner
-           (Groq LLM)
-                |
-                v
-        Structured Task Plan
-                |
-                v
-       Playwright Browser Agent
-                |
-       +--------+---------+
-       |        |         |
-    Navigate  Search   Extract
-       |        |         |
-       +--------+---------+
-                |
-                v
-          Website Content
-                |
-                v
-       AI Structured Extractor
-           (Groq LLM)
-                |
-                v
-         Pydantic Validation
-                |
-                v
-        Structured JSON Data
-                |
-        +-------+-------+
-        |               |
-        v               v
-   Streamlit UI      JSON Export
+                 USER
+                   |
+                   v
+       +-----------------------+
+       |   Streamlit Interface |
+       |   URL + Instructions  |
+       +-----------------------+
+                   |
+                   v
+       +-----------------------+
+       |    URL Validation     |
+       |    Security Layer     |
+       +-----------------------+
+                   |
+                   v
+       +-----------------------+
+       |      AI Planner       |
+       |   Groq GPT-OSS-20B    |
+       +-----------------------+
+                   |
+                   v
+       +-----------------------+
+       |   Browser Executor    |
+       |   Playwright +        |
+       |      Chromium         |
+       +-----------------------+
+                   |
+                   v
+       +-----------------------+
+       |   Website Content     |
+       |   and Browser Logs    |
+       +-----------------------+
+                   |
+                   v
+       +-----------------------+
+       |   AI Data Extractor   |
+       |   Groq + Pydantic     |
+       +-----------------------+
+                   |
+                   v
+       +-----------------------+
+       |   Reflection Agent    |
+       |   Task Verification   |
+       +-----------------------+
+                   |
+             Task Complete?
+                /     \
+              Yes      No
+               |        |
+               v        v
+          Structured  Replan
+            Output   (Max 3
+               |    Iterations)
+               v
+       +-----------------------+
+       |   JSON / CSV Output   |
+       +-----------------------+
 ```
+
+---
+
+## 🧠 Agent Workflow
+
+### 1. Planning Agent
+
+The planner receives the user's instruction and generates a structured task plan.
+
+The plan includes:
+
+- Task description
+- Search keyword, when required
+- Browser actions
+- Requested output fields
+- Reasoning behind the plan
+
+Example:
+
+```json
+{
+  "task": "Extract book information from the website",
+  "keyword": "",
+  "actions": [
+    "navigate",
+    "extract"
+  ],
+  "output_fields": [
+    "title",
+    "price",
+    "availability"
+  ],
+  "reasoning": "Navigate to the website and collect book details."
+}
+```
+
+### 2. Browser Execution Agent
+
+The browser executor uses Playwright to perform the actions selected by the planner.
+
+Supported actions:
+
+| Action | Description |
+|---|---|
+| `navigate` | Open the target website |
+| `search` | Search using a website search field |
+| `extract` | Collect relevant webpage content |
+| `screenshot` | Capture a screenshot of the webpage |
+
+The executor also records execution logs and errors.
+
+### 3. Data Extraction Agent
+
+The extraction agent processes the collected webpage content and converts it into structured information.
+
+It dynamically extracts the fields requested by the planner instead of relying on a fixed output format.
+
+Pydantic is used to validate the extraction result.
+
+### 4. Reflection Agent
+
+The reflection agent evaluates the extracted information against the original user instruction.
+
+It checks whether the result is sufficient to consider the task complete.
+
+If the task is incomplete, feedback is passed back to the planner for another attempt.
+
+### 5. Replanning Loop
+
+WebPilot AI supports bounded replanning.
+
+- Maximum iterations: **3**
+- Incomplete results are passed back as feedback.
+- The planner can generate an updated execution plan.
+- The process stops when the task is completed or the iteration limit is reached.
 
 ---
 
@@ -87,61 +183,71 @@ Users provide a website URL and an instruction. The AI generates an execution pl
 
 | Technology | Purpose |
 |---|---|
-| Python | Core development |
+| Python | Core application development |
+| Groq API | LLM-powered planning, extraction and reflection |
+| GPT-OSS-20B | Language model used for AI tasks |
 | Playwright | Browser automation |
-| Groq API | LLM-powered planning and extraction |
-| Llama 3.3 70B | Language model |
-| Streamlit | Interactive frontend |
-| Pydantic | Structured data validation |
-| Pandas | Data handling and analysis |
-| Python-dotenv | Environment variable management |
+| Chromium | Browser execution |
+| Streamlit | User interface |
+| Pydantic | Structured output validation |
+| python-dotenv | Environment variable management |
+| Pandas | Data handling and CSV export |
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```text
 day-28-webpilot-ai/
 │
 ├── browser_agent/
 │   ├── __init__.py
-│   ├── browser.py
 │   ├── planner.py
+│   ├── browser.py
 │   ├── extractor.py
+│   ├── reflector.py
+│   ├── agent.py
 │   └── security.py
 │
 ├── outputs/
-│   ├── screenshots/
-│   └── results/
-│       ├── extracted_data.json
-│       └── benchmark.csv
+│   └── screenshots/
 │
-├── .env
-├── .env.example
-├── .gitignore
 ├── app.py
-├── benchmark.py
-├── test_browser.py
-├── test_planner.py
-├── test_execution.py
-├── test_extractor.py
-├── test_full_pipeline.py
-└── requirements.txt
+├── test_agent.py
+├── requirements.txt
+├── .env
+├── .gitignore
+└── README.md
 ```
+
+### Main Components
+
+- `planner.py` – Generates structured browser execution plans.
+- `browser.py` – Executes browser actions using Playwright.
+- `extractor.py` – Extracts and validates structured website information.
+- `reflector.py` – Evaluates task completion.
+- `agent.py` – Coordinates the agent workflow and replanning loop.
+- `security.py` – Validates URLs before browser execution.
+- `app.py` – Streamlit application.
+- `test_agent.py` – Command-line agent testing.
 
 ---
 
 ## ⚙️ Installation and Setup
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/manukrishna804/agentic-ai-sprint.git
+```
 
+### 2. Navigate to the Project
+
+```bash
 cd agentic-ai-sprint/day-28-webpilot-ai
 ```
 
-### 2. Create a virtual environment
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
@@ -155,19 +261,25 @@ Activate it:
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+**Linux / macOS**
+
+```bash
+source .venv/bin/activate
+```
+
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Install Playwright Chromium
+### 5. Install Playwright Chromium
 
 ```bash
 playwright install chromium
 ```
 
-### 5. Configure Groq API Key
+### 6. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -175,11 +287,13 @@ Create a `.env` file in the project root:
 GROQ_API_KEY=your_groq_api_key
 ```
 
-Get your API key from the Groq developer platform.
+Get your API key from the [Groq Console](https://console.groq.com/).
+
+**Important:** Never commit your `.env` file or expose your API key publicly.
 
 ---
 
-## 🚀 Running the Application
+## ▶️ Running the Application
 
 Start the Streamlit application:
 
@@ -187,121 +301,159 @@ Start the Streamlit application:
 streamlit run app.py
 ```
 
-Open the local Streamlit URL displayed in your terminal.
+Open the local URL displayed in your terminal.
 
-### Example Input
+Enter:
 
-**Website URL:**
+1. The website URL.
+2. A natural-language instruction describing the task.
 
-```text
-https://www.python.org
-```
+Run the agent and inspect the extracted results.
+
+---
+
+## 🧪 Example Tasks
+
+### Example 1: Extract Book Information
+
+**Website:**
+
+https://books.toscrape.com
 
 **Instruction:**
 
 ```text
-Search for Python and extract the titles and descriptions of the search results.
+Extract all books displayed on the homepage.
+Collect each book's title, price, availability and product URL.
+Return the results in structured JSON.
 ```
 
-### Expected Workflow
+**Expected output fields:**
 
-1. User provides a website URL and natural language instruction.
-2. URL security validation checks the website address.
-3. Groq generates a structured execution plan.
-4. Playwright launches the browser and performs the planned actions.
-5. Website content is collected.
-6. Groq extracts relevant information.
-7. Pydantic validates the structured output.
-8. Results are displayed in the Streamlit dashboard.
-9. Users can download the extracted information as JSON.
+- Title
+- Price
+- Availability
+- Product URL
 
----
+The current implementation has been tested on this website and successfully extracted book information.
 
-## 📈 Performance Benchmarking
+### Example 2: Extract Quotes and Authors
 
-WebPilot AI includes a benchmarking module to measure the execution time of different pipeline components.
+**Website:**
 
-Run:
+https://quotes.toscrape.com
 
-```bash
-python benchmark.py
-```
-
-### Sample Benchmark Results
-
-| Metric | Execution Time |
-|---|---:|
-| AI Planning | 1.27 seconds |
-| Browser Execution | 6.95 seconds |
-| Structured Extraction | 2.58 seconds |
-| **Total Execution** | **10.80 seconds** |
-| Extracted Items | 6 |
-
-*These are results from one benchmark run. Actual performance may vary depending on website response time and LLM API latency.*
-
-Benchmark results are saved in:
+**Instruction:**
 
 ```text
-outputs/results/benchmark.csv
+Extract all quotes displayed on the homepage.
+Collect each quote and its author's name.
+Return the results in structured JSON.
 ```
+
+**Expected output fields:**
+
+- Quote
+- Author
+
+The current implementation has been tested on this website and successfully extracted quote and author information.
 
 ---
 
-## 🔒 Security Considerations
+## 📊 Output Formats
 
-The project includes basic URL validation to:
+WebPilot AI supports structured JSON output and CSV export.
 
-- Allow HTTP and HTTPS URLs.
-- Reject localhost addresses.
-- Reject non-public IP addresses.
-- Reject unsupported URL schemes.
-- Check domain resolution against private IP addresses.
+Example JSON:
 
-**Note:** This is an initial security layer, not a complete SSRF defense. Production deployment requires stronger network-level egress controls, DNS rebinding protection, redirect validation, and additional browser restrictions.
+```json
+{
+  "items": [
+    {
+      "quote": "The world as we have created it is a process of our thinking.",
+      "author": "Albert Einstein"
+    },
+    {
+      "quote": "It is our choices that show what we truly are.",
+      "author": "J.K. Rowling"
+    }
+  ]
+}
+```
 
-Only use browser automation on websites you are authorized to access.
+The extracted information can also be exported as a CSV file for further analysis.
+
+*Example output is illustrative; actual extracted records depend on the website content.*
+
+---
+
+## 🔐 Security Considerations
+
+WebPilot AI includes basic URL validation before browser execution.
+
+The security layer:
+
+- Allows HTTP and HTTPS URLs.
+- Rejects localhost destinations.
+- Blocks private and non-global IP addresses.
+- Checks resolved host addresses to reduce SSRF risks.
+
+**Note:** This is a basic security layer, not a complete SSRF prevention solution. Redirects, DNS rebinding and network-level restrictions require additional protection in production environments.
+
+---
+
+## 🚧 Current Limitations
+
+- Browser actions are limited to the tools currently implemented.
+- Search-field detection may vary across websites.
+- Some websites may block automated browser access.
+- Dynamic pages may require additional waiting or interaction logic.
+- Extraction quality depends on the available webpage content and LLM response.
+- Replanning is bounded to a maximum of three iterations.
+- URL validation provides basic protection but is not a complete production-grade security solution.
 
 ---
 
 ## 🔮 Future Improvements
 
-- [ ] Support multiple browser search strategies.
-- [ ] Add automatic screenshot capture.
-- [ ] Implement more robust browser action planning.
-- [ ] Add retry mechanisms for failed browser actions.
-- [ ] Introduce semantic caching to reduce repeated LLM calls.
-- [ ] Add streaming execution logs.
-- [ ] Implement Redis-based task queues.
-- [ ] Add multi-user support and tenant isolation.
-- [ ] Deploy the application to a cloud platform.
+- Support more browser interaction tools such as clicking buttons and filling forms.
+- Improve search-field detection across different website layouts.
+- Add multi-page crawling and pagination support.
+- Introduce persistent task memory.
+- Add human approval for sensitive browser actions.
+- Improve retry handling and browser recovery.
+- Add execution history and downloadable task reports.
+- Strengthen SSRF protection and browser isolation.
 
 ---
 
-## 🎓 Learning Outcomes
+## 🎯 Learning Outcomes
 
-Through this project, I explored:
+Through this project, I explored and implemented:
 
-- Natural language-driven browser automation.
-- Integrating LLMs with Playwright.
-- Structured AI task planning.
-- Extracting and validating unstructured website content.
-- Building an interactive AI application with Streamlit.
-- Measuring end-to-end agent performance.
-- Implementing basic URL security validation.
+- AI-powered task planning
+- Browser automation using Playwright
+- LLM-based structured information extraction
+- Pydantic data validation
+- Reflection-based task verification
+- Bounded agent replanning
+- URL validation and basic SSRF protection
+- Building an interactive agent application with Streamlit
 
 ---
 
 ## 👨‍💻 Author
 
-**Manukrishna CK**
+**Manukrishna C.K**
 
-B.Tech Information Technology | AI/ML & Agentic AI Enthusiast
+B.Tech Information Technology  
+Government Engineering College, Palakkad
 
-- GitHub: [manukrishna804](https://github.com/manukrishna804)
-- LinkedIn: [Manu Krishna](https://www.linkedin.com/in/manu-krishna-c-k/)
+- GitHub: https://github.com/manukrishna804
+- LinkedIn: https://www.linkedin.com/in/manukrishna-c-k/
 
 ---
 
-⭐ If you find this project interesting, consider giving the repository a star!
+⭐ **Part of my 30-Day Agentic AI Sprint**
 
-**Part of my 30-Day Agentic AI Sprint – Day 28 🚀**
+Exploring and building practical AI agent systems through hands-on implementation.
